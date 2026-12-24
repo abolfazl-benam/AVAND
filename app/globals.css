@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fafaf9;
+  --foreground: #1c1917;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Vazirmatn, "Segoe UI", Tahoma, sans-serif;
+}
+
+/* فونت فارسی از CDN — بعداً با فایل محلی جایگزین می‌شود */
+@font-face {
+  font-family: Vazirmatn;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/misc/Farsi-Digits/Vazirmatn-FD-Variable-font-face/Vazirmatn-FD[wght].woff2")
+    format("woff2 supports variations");
+}
+
+/* اعداد فارسی و راست‌چین بودن */
+.rtl-num {
+  font-feature-settings: "ss01";
+}
