@@ -45,9 +45,12 @@ login: {
   password: "رمز عبور",
 },
   // دانش‌آموز
-  students: {
+    students: {
     title: "دانش‌آموزان",
     addTitle: "دانش‌آموز جدید",
+    editTitle: "ویرایش دانش‌آموز",
+    empty: "هنوز دانش‌آموزی ثبت نکرده‌اید",
+    limitReached: "پلن رایگان تا ۵ دانش‌آموز فعال است",
     fullName: "نام و نام خانوادگی",
     grade: "پایه",
     subject: "درس",
