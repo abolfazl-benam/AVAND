@@ -14,6 +14,82 @@ interface StudentInitial {
   notes: string;
 }
 
+function handleKeyDown(e: React.KeyboardEvent<HTMLFormElement>) {
+  const target = e.target as HTMLElement;
+  if (target.tagName === "BUTTON") return;
+
+  const form = e.currentTarget;
+  const fields = Array.from(
+    form.querySelectorAll<HTMLElement>(
+      'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])'
+    )
+  );
+  const currentIndex = fields.indexOf(target);
+  if (currentIndex === -1) return;
+
+  const isTextarea = target.tagName === "TEXTAREA";
+  const isSelect = target.tagName === "SELECT";
+
+  // Enter
+  if (e.key === "Enter") {
+    if (isTextarea) {
+      if (e.shiftKey) return; // خط جدید
+      e.preventDefault();
+      form.requestSubmit();
+      return;
+    }
+    e.preventDefault();
+    if (currentIndex < fields.length - 1) {
+      fields[currentIndex + 1].focus();
+    } else {
+      form.requestSubmit();
+    }
+    return;
+  }
+
+  // ArrowUp / ArrowDown
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    // در select و textarea بدون Ctrl، رفتار عادی (تغییر گزینه / خط متن) حفظ شود
+    if ((isTextarea || isSelect) && !e.ctrlKey) return;
+
+    e.preventDefault();
+    const dir = e.key === "ArrowDown" ? 1 : -1;
+    const next = fields[currentIndex + dir];
+    if (next) next.focus();
+    return;
+  }
+
+  // ArrowLeft / ArrowRight
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+    if (isTextarea || isSelect) return;
+
+    const input = target as HTMLInputElement;
+    const isTextInput =
+      target.tagName === "INPUT" &&
+      ["text", "tel", "number", "email", "password", "search", ""].includes(
+        input.type
+      );
+
+    if (isTextInput) {
+      const val = input.value || "";
+      const start = input.selectionStart ?? 0;
+      const end = input.selectionEnd ?? 0;
+      const atStart = start === 0 && end === 0;
+      const atEnd = start === val.length && end === val.length;
+
+      // اگر متن دارد و مکان‌نما در مرز نیست، بگذار مکان‌نما حرکت کند
+      if (val.length > 0 && !(e.key === "ArrowLeft" ? atStart : atEnd)) {
+        return;
+      }
+    }
+
+    e.preventDefault();
+    const dir = e.key === "ArrowRight" ? 1 : -1;
+    const next = fields[currentIndex + dir];
+    if (next) next.focus();
+  }
+}
+
 export default function StudentForm({
   mode,
   student,
@@ -84,7 +160,10 @@ export default function StudentForm({
         )}
       </div>
 
-      <form onSubmit={onSubmit} className="grid gap-2">
+      <form 
+      onSubmit={onSubmit}
+      onKeyDown={handleKeyDown}
+       className="grid gap-2">
         {mode === "edit" && student && (
           <input type="hidden" name="id" value={student.id} />
         )}
