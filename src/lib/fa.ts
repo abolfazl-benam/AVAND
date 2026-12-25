@@ -116,6 +116,15 @@ export const fa = {
     monthlySummary: "خلاصه ماه",
     owes: "بدهکار",
     clear: "تسویه",
+    note: "یادداشت",
+    recentPayments: "پرداخت‌های اخیر",
+    noPayments: "هنوز پرداختی ثبت نشده است",
+    noDebtors: "هیچ دانش‌آموز بدهکاری ندارید",
+    deletePaymentConfirm: "این پرداخت حذف شود؟",
+    receivedThisMonth: "دریافتی این ماه",
+    totalDebt: "کل بدهی (تومان)",
+    debtors: "بدهکاران",
+    allStudentsSettled: "همه فعال‌ها تسویه هستند",
   },
   // یادآوری
   reminder: {
