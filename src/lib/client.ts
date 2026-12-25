@@ -1,4 +1,3 @@
-// کلاینت Supabase سمت مرورگر (قانون SPEC: یک نمونه سراسری)
 import { createBrowserClient } from "@supabase/ssr";
 
 export function getSupabaseBrowserClient() {
@@ -7,3 +6,5 @@ export function getSupabaseBrowserClient() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   );
 }
+
+export const supabaseBrowser = getSupabaseBrowserClient;

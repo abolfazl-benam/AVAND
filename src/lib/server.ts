@@ -1,4 +1,3 @@
-// کلاینت Supabase سمت سرور (Server Components / Server Actions)
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
@@ -18,10 +17,11 @@ export async function getSupabaseServerClient() {
               cookieStore.set(name, value, options)
             );
           } catch {
-            // در Server Components مجاز نیست — middleware هندل می‌کند
           }
         },
       },
     }
   );
 }
+
+export const supabaseServer = getSupabaseServerClient;

@@ -32,14 +32,18 @@ export const fa = {
     markDone: "انجام شد",
   },
   // ورود
-  login: {
-    title: "ورود به معلم‌یار",
-    phoneLabel: "شماره موبایل",
-    phonePlaceholder: "۰۹۱۲…",
-    submit: "ارسال کد",
-    otpLabel: "کد تأیید",
-    otpSubmit: "ورود",
-  },
+login: {
+  title: "ورود به معلم‌یار",
+  signInTab: "ورود",
+  registerTab: "ثبت‌نام",
+  registerSubmit: "ساخت حساب",
+  submit: "ورود",
+  name: "نام و نام خانوادگی",
+  namePlaceholder: "مثلاً: ابوالفضل بنام",
+  phoneLabel: "شماره موبایل",
+  phonePlaceholder: "۰۹۱۲…",
+  password: "رمز عبور",
+},
   // دانش‌آموز
   students: {
     title: "دانش‌آموزان",

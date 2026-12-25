@@ -1,4 +1,5 @@
 import { fa } from "@/lib/fa";
+import { signOutAction } from "@/actions/auth";
 
 export default function Home() {
   return (
@@ -18,6 +19,11 @@ export default function Home() {
         <div className="rounded-xl border bg-white p-4 text-stone-500 shadow-sm">
           قدم‌های بعدی ساخت: ورود با شماره موبایل → دانش‌آموزان → تقویم → امور مالی
         </div>
+        <form action={signOutAction}>
+          <button type="submit" className="w-full rounded-xl border border-red-200 bg-red-50 py-2 text-center text-sm text-red-700">
+            خروج از حساب
+          </button>
+        </form>
       </div>
     </main>
   );
