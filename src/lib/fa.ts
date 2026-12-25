@@ -22,6 +22,13 @@ export const fa = {
     finance: "امور مالی",
     settings: "تنظیمات",
   },
+  calendar: {
+    title: "تقویم",
+    prevWeek: "هفته قبل",
+    nextWeek: "هفته بعد",
+    thisWeek: "این هفته",
+    addOnDay: "جلسه جدید",
+  },
   // داشبورد
   dashboard: {
     title: "داشبورد",
@@ -30,22 +37,25 @@ export const fa = {
     debtWarning: "خانواده‌هایی که شهریه بدهی دارند",
     noSessionsToday: "امروز جلسه‌ای ندارید",
     markDone: "انجام شد",
+    todayCount: "جلسه امروز",
+    activeStudents: "دانش‌آموز فعال",
+    debtorsCount: "خانواده بدهکار",
   },
   // ورود
-login: {
-  title: "ورود به معلم‌یار",
-  signInTab: "ورود",
-  registerTab: "ثبت‌نام",
-  registerSubmit: "ساخت حساب",
-  submit: "ورود",
-  name: "نام و نام خانوادگی",
-  namePlaceholder: "مثلاً: ابوالفضل بنام",
-  phoneLabel: "شماره موبایل",
-  phonePlaceholder: "۰۹۱۲…",
-  password: "رمز عبور",
-},
+  login: {
+    title: "ورود به معلم‌یار",
+    signInTab: "ورود",
+    registerTab: "ثبت‌نام",
+    registerSubmit: "ساخت حساب",
+    submit: "ورود",
+    name: "نام و نام خانوادگی",
+    namePlaceholder: "مثلاً: ابوالفضل بنام",
+    phoneLabel: "شماره موبایل",
+    phonePlaceholder: "۰۹۱۲…",
+    password: "رمز عبور",
+  },
   // دانش‌آموز
-    students: {
+  students: {
     title: "دانش‌آموزان",
     addTitle: "دانش‌آموز جدید",
     editTitle: "ویرایش دانش‌آموز",
@@ -83,6 +93,16 @@ login: {
     },
     topics: "مبحث امروز چه بود؟",
     conflictWarning: "تداخل با جلسه دیگر — باز هم ثبت کنم؟",
+    chooseStudent: "انتخاب دانش‌آموز",
+    noOnDay: "در این روز جلسه‌ای نداری",
+    addStudentFirst: "برای ثبت جلسه، اول حداقل یک دانش‌آموز فعال اضافه کن",
+    markNoShow: "ثبت غیبت",
+    cancelSession: "لغو",
+    restoreScheduled: "بازگردانی",
+    deleteSessionConfirm:
+      "این جلسه برای همیشه حذف شود؟ (اگر فقط قرار بوده لغو شود، «لغو» کافی است)",
+    conflictDetected: "تداخل با: {name} — ساعت {time}",
+    conflictProceed: "با وجود تداخل ثبت کن",
   },
   // مالی
   finance: {

@@ -8,6 +8,16 @@ export function toFaDigits(input: string | number): string {
   return String(input).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
 }
 
+/** تبدیل ارقام فارسی/عربی به انگلیسی */
+export function toEnDigits(input: string): string {
+  return input.replace(/[۰-۹٠-٩]/g, (ch) => {
+    const i = "۰۱۲۳۴۵۶۷۸۹".indexOf(ch);
+    if (i >= 0) return String(i);
+    const j = "٠١٢٣٤٥٦٧٨٩".indexOf(ch);
+    return j >= 0 ? String(j) : ch;
+  });
+}
+
 const JALALI_MONTHS = [
   "فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور",
   "مهر","آبان","آذر","دی","بهمن","اسفند",
@@ -52,4 +62,48 @@ export function startOfJalaliWeek(d: Date): Date {
 export function formatToman(amount: number): string {
   const grouped = amount.toLocaleString("en-US").replace(/,/g, "٬");
   return `${toFaDigits(grouped)} تومان`;
+}
+
+// ===== افزودنی‌های مرحله ۶ =====
+
+export function addDays(d: Date, n: number): Date {
+  const out = new Date(d);
+  out.setDate(out.getDate() + n);
+  return out;
+}
+
+export function addMinutes(d: Date, n: number): Date {
+  return new Date(d.getTime() + n * 60000);
+}
+
+export function sameDay(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
+}
+
+export function startOfDay(d: Date): Date {
+  const out = new Date(d);
+  out.setHours(0, 0, 0, 0);
+  return out;
+}
+
+export function endOfDay(d: Date): Date {
+  const out = new Date(d);
+  out.setHours(23, 59, 59, 999);
+  return out;
+}
+
+/** «YYYY-MM-DD» با ساعت محلی (برای query string) */
+export function isoDate(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/** برعکس isoDate — دستی، چون new Date("2026-12-26") UTC می‌سازد و روز را جابه‌جا می‌کند */
+export function parseIsoDate(s: string): Date {
+  const [y, m, d] = s.split("-").map(Number);
+  return new Date(y, m - 1, d);
 }
