@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function proxy(request: NextRequest) {
-  const hasSession = Boolean(request.cookies.get("moallem_demo_session")?.value);
+  const hasSession = Boolean(request.cookies.get("moallem_session")?.value);
   const path = request.nextUrl.pathname;
   const isLogin = path.startsWith("/login");
 
@@ -21,5 +21,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|css|js|woff2?)).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|css|js|woff2?)).*)",
+  ],
 };
