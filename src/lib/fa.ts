@@ -72,6 +72,19 @@ export const fa = {
     balance: "مانده حساب",
     sessionHistory: "تاریخچه جلسات",
     paymentHistory: "تاریخچه پرداخت‌ها",
+    settled: "تسویه",
+  },
+    studentDetail: {
+    backToList: "بازگشت به فهرست",
+    sessionsTitle: "تاریخچه جلسات",
+    paymentsTitle: "تاریخچه پرداخت‌ها",
+    totalDone: "جلسه برگزارشده",
+    totalPaid: "مجموع دریافتی",
+    addPayment: "ثبت پرداخت برای این دانش‌آموز",
+    noSessions: "هنوز جلسه‌ای ثبت نشده",
+    noPayments: "هنوز پرداختی ثبت نشده",
+    sessionsCount: "جلسه",
+    showAll: "نمایش در تقویم",
   },
   // جلسات
   sessions: {

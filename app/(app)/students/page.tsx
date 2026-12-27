@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth-helpers";
 import { query } from "@/lib/db";
@@ -78,7 +79,9 @@ export default async function StudentsPage() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="font-bold">{s.full_name}</div>
+                    <Link
+                      href={`/students/${s.id}`} className="font-bold hover:underline">{s.full_name}
+                    </Link>
                     <div className="text-xs text-stone-500">
                       {[s.grade, s.subject].filter(Boolean).join(" • ") ||
                         "بدون پایه/درس"}
