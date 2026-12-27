@@ -2,40 +2,43 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  Home,
+  CalendarDays,
+  Users,
+  Wallet,
+  Settings,
+} from "lucide-react";
 import { fa } from "@/lib/fa";
 
-const items = [
-  { href: "/", label: fa.nav.dashboard, icon: "🏠" },
-  { href: "/calendar", label: fa.nav.calendar, icon: "📅" },
-  { href: "/students", label: fa.nav.students, icon: "👥" },
-  { href: "/finance", label: fa.nav.finance, icon: "💰" },
-  { href: "/settings", label: fa.nav.settings, icon: "⚙️" },
+const TABS = [
+  { href: "/", label: fa.nav.dashboard, Icon: Home },
+  { href: "/calendar", label: fa.nav.calendar, Icon: CalendarDays },
+  { href: "/students", label: fa.nav.students, Icon: Users },
+  { href: "/finance", label: fa.nav.finance, Icon: Wallet },
+  { href: "/settings", label: fa.nav.settings, Icon: Settings },
 ] as const;
 
 export default function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t bg-white">
-      <div className="mx-auto grid max-w-md grid-cols-5">
-        {items.map((item) => {
+    <nav className="fixed inset-x-0 bottom-0 z-30 border-t bg-white">
+      <div className="mx-auto flex max-w-md">
+        {TABS.map(({ href, label, Icon }) => {
           const active =
-            item.href === "/"
-              ? pathname === "/"
-              : pathname.startsWith(item.href);
+            href === "/" ? pathname === "/" : pathname.startsWith(href);
 
           return (
             <Link
-              key={item.href}
-              href={item.href}
-              className={`flex flex-col items-center gap-0.5 py-2 text-[11px] ${
-                active
-                  ? "font-bold text-teal-700"
-                  : "text-stone-500 hover:text-stone-800"
+              key={href}
+              href={href}
+              className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] transition-colors ${
+                active ? "text-emerald-600" : "text-gray-400"
               }`}
             >
-              <span className="text-lg leading-none">{item.icon}</span>
-              <span>{item.label}</span>
+              <Icon size={22} strokeWidth={active ? 2.4 : 1.8} />
+              <span>{label}</span>
             </Link>
           );
         })}

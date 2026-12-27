@@ -1,3 +1,4 @@
+import LogoutButton from "@/components/LogoutButton";
 import { redirect } from "next/navigation";
 import { query } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth-helpers";
@@ -91,14 +92,7 @@ const prof = await query<{ telegram_chat_id: string | null }>(
        />
 
       {/* خروج */}
-      <form action={signOutAction}>
-        <button
-          type="submit"
-          className="w-full rounded-xl border border-red-200 bg-red-50 py-3 text-sm font-bold text-red-700"
-        >
-          {fa.settings.logout}
-        </button>
-      </form>
+            <LogoutButton />
     </div>
   );
 }

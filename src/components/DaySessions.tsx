@@ -12,6 +12,8 @@ import {
   deleteSessionAction,
 } from "@/actions/sessions";
 import type { SessionConflict } from "@/actions/sessions";
+import { useToast } from "@/components/ui/Toast";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 export type SessionRow = {
   id: string;
@@ -75,6 +77,9 @@ export default function DaySessions({
   students: StudentOpt[];
 }) {
   const router = useRouter();
+  const toast = useToast();
+  const confirm = useConfirm();
+
   const [modal, setModal] = useState<{ open: boolean; edit?: SessionRow }>({
     open: false,
   });
@@ -145,30 +150,33 @@ export default function DaySessions({
         setConflict(res.conflict);
         return;
       }
-      alert(fa.error);
+      toast(fa.error, "error");
       return;
     }
 
     close();
+    toast(fa.sessions.saved, "success");
     router.refresh();
   }
 
   async function setStatus(id: string, status: string) {
     const res = await setSessionStatusAction(id, status);
     if (!res.ok) {
-      alert(fa.error);
+      toast(fa.error, "error");
       return;
     }
+    toast(fa.sessions.statusUpdated, "success");
     router.refresh();
   }
 
   async function remove(id: string) {
-    if (!window.confirm(fa.sessions.deleteSessionConfirm)) return;
+    if (!(await confirm(fa.sessions.deleteSessionConfirm))) return;
     const res = await deleteSessionAction(id);
     if (!res.ok) {
-      alert(fa.error);
+      toast(fa.error, "error");
       return;
     }
+    toast(fa.sessions.deleted, "success");
     router.refresh();
   }
 
@@ -207,7 +215,10 @@ export default function DaySessions({
           const st = STATUS_STYLE[s.status] ?? STATUS_STYLE.scheduled;
 
           return (
-            <div key={s.id} className="mb-3 rounded-2xl border bg-white p-4 shadow-sm">
+            <div
+              key={s.id}
+              className="mb-3 rounded-2xl border bg-white p-4 shadow-sm"
+            >
               <div className="flex items-center gap-2">
                 <span className="font-bold" dir="ltr">
                   {formatTime(start)}
@@ -223,9 +234,7 @@ export default function DaySessions({
 
               <p className="mt-1 text-xs text-gray-500">
                 {[
-                  `${toFaDigits(formatTime(start))} تا ${toFaDigits(
-                    formatTime(end)
-                  )}`,
+                  `${formatTime(start)} تا ${formatTime(end)}`,
                   locationLabel(s.location),
                   s.topics_covered,
                 ]
@@ -299,10 +308,10 @@ export default function DaySessions({
       )}
 
       {modal.open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
+        <div className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center sm:items-center">
           <div className="absolute inset-0 bg-black/40" onClick={close} />
 
-          <div className="relative z-10 w-full max-w-md rounded-t-2xl bg-white p-5 pb-8 shadow-xl sm:rounded-2xl sm:pb-5">
+          <div className="animate-slide-up relative z-10 w-full max-w-md rounded-t-2xl bg-white p-5 pb-8 shadow-xl sm:rounded-2xl sm:pb-5">
             <h2 className="mb-4 font-bold">
               {modal.edit ? fa.edit : fa.sessions.new}
             </h2>

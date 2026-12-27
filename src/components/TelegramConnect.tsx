@@ -1,5 +1,6 @@
 "use client";
-
+import { useToast } from "@/components/ui/Toast";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { fa } from "@/lib/fa";
@@ -17,6 +18,8 @@ export default function TelegramConnect({
   connected: boolean;
   botUsername: string;
 }) {
+  const confirm = useConfirm();
+  const toast = useToast();
   const router = useRouter();
   const [code, setCode] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -31,11 +34,12 @@ export default function TelegramConnect({
   }
 
   async function disconnect() {
-    if (!window.confirm(fa.reminder.disconnectConfirm)) return;
+    if (!(await confirm(fa.reminder.disconnectConfirm))) return;
     setBusy(true);
     await disconnectTelegramAction();
     setBusy(false);
     setCode(null);
+    toast(fa.reminder.disconnected, "success");
     router.refresh();
   }
 

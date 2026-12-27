@@ -73,8 +73,10 @@ export const fa = {
     sessionHistory: "تاریخچه جلسات",
     paymentHistory: "تاریخچه پرداخت‌ها",
     settled: "تسویه",
+    deleteConfirm: "این دانش‌آموز و تمام جلسات و پرداخت‌هایش حذف شود؟",
+    deleted: "دانش‌آموز حذف شد",
   },
-    studentDetail: {
+  studentDetail: {
     backToList: "بازگشت به فهرست",
     sessionsTitle: "تاریخچه جلسات",
     paymentsTitle: "تاریخچه پرداخت‌ها",
@@ -116,8 +118,11 @@ export const fa = {
       "این جلسه برای همیشه حذف شود؟ (اگر فقط قرار بوده لغو شود، «لغو» کافی است)",
     conflictDetected: "تداخل با: {name} — ساعت {time}",
     conflictProceed: "با وجود تداخل ثبت کن",
+    saved: "جلسه ذخیره شد",
+    statusUpdated: "وضعیت جلسه به‌روزرسانی شد",
+    deleted: "جلسه حذف شد",
   },
-    settings: {
+  settings: {
     title: "تنظیمات",
     profileSection: "اطلاعات حساب",
     fullNameLabel: "نام و نام خانوادگی",
@@ -133,6 +138,8 @@ export const fa = {
     reminderSection: "یادآوری‌ها",
     telegramSoon: "اتصال بات تلگرام به‌زودی در مرحله بعد اضافه می‌شود",
     logout: "خروج از حساب",
+    logoutConfirm: "از حساب خود خارج می‌شوی؟",
+    loggedOut: "خداحافظ!",
   },
   // مالی
   finance: {
@@ -155,9 +162,10 @@ export const fa = {
     totalDebt: "کل بدهی (تومان)",
     debtors: "بدهکاران",
     allStudentsSettled: "همه فعال‌ها تسویه هستند",
+    paymentDeleted: "پرداخت حذف شد",
   },
   // یادآوری
-    reminder: {
+  reminder: {
     enabled: "یادآوری تلگرام",
     linkBot: "اتصال بات تلگرام",
     tomorrowMsg: "فردا ساعت {time} جلسه با {name}",
@@ -171,5 +179,6 @@ export const fa = {
     testNone: "جلسه‌ای برای فردا با یادآوریِ هنوز‌ارسال‌نشده نداری",
     disconnect: "قطع اتصال",
     disconnectConfirm: "یادآوری‌ها برای تو متوقف می‌شود. مطمئنی؟",
+    disconnected: "اتصال بات قطع شد",
   },
 } as const;

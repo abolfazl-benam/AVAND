@@ -13,20 +13,59 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Vazirmatn, "Segoe UI", Tahoma, sans-serif;
-}
-
-/* فونت فارسی از CDN — بعداً با فایل محلی جایگزین می‌شود */
-@font-face {
-  font-family: Vazirmatn;
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url("https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/misc/Farsi-Digits/Vazirmatn-FD-Variable-font-face/Vazirmatn-FD[wght].woff2")
-    format("woff2 supports variations");
+  font-family: var(--font-vazir), "Segoe UI", Tahoma, sans-serif;
 }
 
 /* اعداد فارسی و راست‌چین بودن */
 .rtl-num {
   font-feature-settings: "ss01";
+}
+
+/* ===== انیمیشن‌های مرحله ۱۱ ===== */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.18s ease-out;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.22s cubic-bezier(0.32, 0.72, 0.35, 1);
+}
+
+.animate-pop {
+  animation: pop 0.16s ease-out;
+}
+
+/* حلقه فوکوس یکسان برای کنترل‌ها (دسترس‌پذیری + موبایل) */
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid #059669;
+  outline-offset: 2px;
+  border-radius: 0.5rem;
 }

@@ -1,3 +1,4 @@
+import DeleteStudentButton from "@/components/DeleteStudentButton";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth-helpers";
@@ -137,15 +138,7 @@ export default async function StudentsPage() {
                     </button>
                   </form>
 
-                  <form action={deleteStudentAction}>
-                    <input type="hidden" name="id" value={s.id} />
-                    <button
-                      type="submit"
-                      className="rounded-lg border border-red-200 px-2 py-1 text-xs text-red-600"
-                    >
-                      {fa.delete}
-                    </button>
-                  </form>
+                  <DeleteStudentButton id={s.id} />
                 </div>
               </div>
             );
