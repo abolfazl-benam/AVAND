@@ -107,3 +107,34 @@ export function parseIsoDate(s: string): Date {
   const [y, m, d] = s.split("-").map(Number);
   return new Date(y, m - 1, d);
 }
+// ===== مرحله ۱۰: زمان به وقت تهران، مستقل از timezone سرور =====
+const TEHRAN_DATE_FMT = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TEHRAN_TZ,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+const TEHRAN_TIME_FMT = new Intl.DateTimeFormat("en-GB", {
+  timeZone: TEHRAN_TZ,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** «YYYY-MM-DD» به تقویم تهران */
+export function tehranIsoDate(d: Date = new Date()): string {
+  return TEHRAN_DATE_FMT.format(d);
+}
+
+/** بازه UTC یک روز کامل تهران: offsetDays=0 امروز، ۱ فردا */
+export function tehranDayBounds(offsetDays = 0): { start: Date; end: Date } {
+  const ref = new Date(Date.now() + offsetDays * 86_400_000);
+  const [y, m, d] = tehranIsoDate(ref).split("-").map(Number);
+  const start = new Date(Date.UTC(y, m - 1, d) - 210 * 60_000);
+  return { start, end: new Date(start.getTime() + 86_400_000) };
+}
+
+/** «۱۶:۰۰» به وقت تهران */
+export function formatTimeTehran(d: Date): string {
+  return toFaDigits(TEHRAN_TIME_FMT.format(d));
+}

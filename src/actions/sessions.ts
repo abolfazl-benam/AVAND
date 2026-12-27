@@ -176,6 +176,12 @@ export async function updateSessionAction(input: {
       user.id,
     ]
   );
+    if (timeOrDurationChanged) {
+    await pool.query(
+      "update public.sessions set reminded_at = null where id = $1 and teacher_id = $2",
+      [input.id, user.id]
+    );
+  }
   return { ok: true };
 }
 

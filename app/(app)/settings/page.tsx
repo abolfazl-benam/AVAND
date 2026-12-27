@@ -5,6 +5,7 @@ import { fa } from "@/lib/fa";
 import { signOutAction } from "@/actions/auth";
 import ProfileNameForm from "@/components/ProfileNameForm";
 import { formatJalaliDate, parseIsoDate } from "@/lib/date";
+import TelegramConnect from "@/components/TelegramConnect";
 
 interface SubscriptionRow {
   plan: string;
@@ -25,7 +26,10 @@ export default async function SettingsPage() {
      limit 1`,
     [user.id]
   );
-
+const prof = await query<{ telegram_chat_id: string | null }>(
+  `select telegram_chat_id from public.profiles where id = $1`,
+  [user.id]
+);
   const activeSub = subs[0] ?? null;
   const expiresText = activeSub
     ? fa.settings.planExpires.replace(
@@ -81,17 +85,10 @@ export default async function SettingsPage() {
           </div>
         )}
       </section>
-
-      {/* یادآوری‌ها (placeholder تا مرحله ۱۰) */}
-      <section className="rounded-2xl border bg-white p-4 shadow-sm">
-        <h2 className="mb-2 text-sm font-bold">
-          {fa.settings.reminderSection}
-        </h2>
-        <div className="rounded-xl border border-dashed p-3 text-xs text-gray-500">
-          <div className="font-bold text-gray-700">{fa.reminder.enabled}</div>
-          <div className="mt-1">{fa.settings.telegramSoon}</div>
-        </div>
-      </section>
+      <TelegramConnect
+        connected={Boolean(prof[0]?.telegram_chat_id)}
+        botUsername={process.env.TELEGRAM_BOT_USERNAME ?? ""}
+       />
 
       {/* خروج */}
       <form action={signOutAction}>
