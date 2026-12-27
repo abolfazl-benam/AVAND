@@ -117,6 +117,23 @@ export const fa = {
     conflictDetected: "تداخل با: {name} — ساعت {time}",
     conflictProceed: "با وجود تداخل ثبت کن",
   },
+    settings: {
+    title: "تنظیمات",
+    profileSection: "اطلاعات حساب",
+    fullNameLabel: "نام و نام خانوادگی",
+    phoneLabel: "شماره موبایل",
+    phoneHint: "شماره موبایل قابل تغییر نیست",
+    saveProfile: "ذخیره نام",
+    profileSaved: "نام با موفقیت ذخیره شد",
+    subscriptionSection: "وضعیت اشتراک",
+    freePlan: "پلن رایگان (تا ۵ دانش‌آموز فعال)",
+    premiumPlan: "پلن پرمیوم فعال",
+    planExpires: "تا تاریخ {date}",
+    upgradeHint: "ارتقا به پرمیوم به‌زودی فعال می‌شود",
+    reminderSection: "یادآوری‌ها",
+    telegramSoon: "اتصال بات تلگرام به‌زودی در مرحله بعد اضافه می‌شود",
+    logout: "خروج از حساب",
+  },
   // مالی
   finance: {
     title: "امور مالی",
