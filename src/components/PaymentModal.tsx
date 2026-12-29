@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { fa } from "@/lib/fa";
-import { isoDate, toEnDigits } from "@/lib/date";
+import { tehranIsoDate, toEnDigits } from "@/lib/date";
+import JalaliDateInput from "@/components/JalaliDateInput";
+import { parseMoney } from "@/lib/money";
 import { createPaymentAction } from "@/actions/payments";
 
 type StudentOpt = { id: string; full_name: string; session_rate: number | null };
@@ -27,7 +29,7 @@ export default function PaymentModal({
     defaultStudentId || students[0]?.id || ""
   );
   const [amount, setAmount] = useState("");
-  const [paidAt, setPaidAt] = useState(isoDate(new Date()));
+  const [paidAt, setPaidAt] = useState(tehranIsoDate());
   const [covers, setCovers] = useState("1");
   const [method, setMethod] = useState<MethodKey>("cash");
   const [note, setNote] = useState("");
@@ -37,7 +39,7 @@ export default function PaymentModal({
     setStudentId(sid);
     const selected = students.find((s) => s.id === sid);
     setAmount(selected?.session_rate ? String(selected.session_rate) : "");
-    setPaidAt(isoDate(new Date()));
+    setPaidAt(tehranIsoDate());
     setCovers("1");
     setMethod("cash");
     setNote("");
@@ -56,6 +58,7 @@ export default function PaymentModal({
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (parseMoney(amount) === null) { setError(fa.finance.invalidAmount); return; }
     setPending(true);
 
     const res = await createPaymentAction({
@@ -70,7 +73,7 @@ export default function PaymentModal({
     setPending(false);
 
     if (!res.ok) {
-      setError(fa.error);
+      setError(res.error === "invalid_amount" ? fa.finance.invalidAmount : res.error === "invalid_date" ? fa.finance.invalidDate : fa.error);
       return;
     }
 
@@ -101,7 +104,7 @@ export default function PaymentModal({
 
           <form
             onSubmit={submit}
-            className="animate-slide-up relative z-10 w-full max-w-md space-y-3 rounded-t-2xl bg-white p-5 pb-8 shadow-xl sm:rounded-2xl sm:pb-5"
+            className="mm-modal-panel animate-slide-up relative z-10 w-full max-w-md space-y-3 rounded-t-2xl bg-white p-5 pb-8 shadow-xl sm:rounded-2xl sm:pb-5"
           >
             <h2 className="font-bold">{fa.finance.recordPayment}</h2>
 
@@ -130,6 +133,7 @@ export default function PaymentModal({
                 </span>
                 <input
                   value={amount}
+                  placeholder="۳۵۰٬۰۰۰"
                   onChange={(e) => setAmount(e.target.value)}
                   dir="ltr"
                   inputMode="numeric"
@@ -153,22 +157,10 @@ export default function PaymentModal({
               </label>
             </div>
 
-            <div className="flex gap-3">
-              <label className="flex-1">
-                <span className="mb-1 block text-xs text-gray-500">
-                  {fa.finance.paidAt}
-                </span>
-                <input
-                  type="date"
-                  dir="ltr"
-                  value={paidAt}
-                  onChange={(e) => setPaidAt(e.target.value)}
-                  required
-                  className="w-full rounded-xl border px-3 py-2 text-sm text-left"
-                />
-              </label>
-
-              <label className="flex-1">
+            <p className="text-xs text-mm-muted">{fa.finance.amountHint}</p>
+            <JalaliDateInput label={fa.finance.paidAt} value={paidAt} onChange={setPaidAt} />
+            <div>
+              <label className="block">
                 <span className="mb-1 block text-xs text-gray-500">
                   {fa.finance.method}
                 </span>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, CalendarDays, Users, Wallet, Settings } from "lucide-react";
 import { fa } from "@/lib/fa";
+import AccountMenu from "@/components/AccountMenu";
 
 const TABS = [
   { href: "/", label: fa.nav.dashboard, desktopLabel: fa.dashboard.title, Icon: Home },
@@ -15,7 +16,6 @@ const TABS = [
 
 export default function BottomNav({ userName }: { userName: string }) {
   const pathname = usePathname();
-  const initial = userName.trim().charAt(0) || "م";
 
   function isActive(href: string) {
     return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
@@ -39,13 +39,7 @@ export default function BottomNav({ userName }: { userName: string }) {
             );
           })}
         </nav>
-        <Link href="/settings" className="mm-sidebar-account">
-          <span className="mm-avatar mm-account-avatar" aria-hidden="true">{initial}</span>
-          <span className="min-w-0">
-            <span className="mm-account-name">{userName}</span>
-            <span className="mm-account-role">{fa.nav.account}</span>
-          </span>
-        </Link>
+        <AccountMenu userName={userName} />
       </aside>
 
       <nav className="mm-bottom-nav" aria-label={fa.nav.mainLabel}>

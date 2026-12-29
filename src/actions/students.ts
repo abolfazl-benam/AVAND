@@ -4,15 +4,13 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth-helpers";
 import { query } from "@/lib/db";
 
-function normalizeDigits(raw: string): string {
-  return raw.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
-}
+import { parseMoney } from "@/lib/money";
+import { fa } from "@/lib/fa";
 
 function parseRate(raw: FormDataEntryValue | null): number | null | "invalid" {
-  const text = normalizeDigits(String(raw || "")).replace(/\D/g, "");
+  const text = String(raw ?? "").trim();
   if (!text) return null;
-  const n = Number(text);
-  return Number.isNaN(n) ? "invalid" : n;
+  return parseMoney(text, true) ?? "invalid";
 }
 
 export async function createStudentAction(
@@ -25,7 +23,7 @@ export async function createStudentAction(
   if (!fullName) return { error: "نام دانش‌آموز الزامی است" };
 
   const rate = parseRate(formData.get("session_rate"));
-  if (rate === "invalid") return { error: "مبلغ شهریه نامعتبر است" };
+  if (rate === "invalid") return { error: fa.finance.invalidRate };
 
   const allowed = await query<{ allowed: boolean }>(
     `select public.can_add_student($1) as allowed`,
@@ -65,7 +63,7 @@ export async function updateStudentAction(
   if (!id || !fullName) return { error: "اطلاعات ناقص است" };
 
   const rate = parseRate(formData.get("session_rate"));
-  if (rate === "invalid") return { error: "مبلغ شهریه نامعتبر است" };
+  if (rate === "invalid") return { error: fa.finance.invalidRate };
 
   const rows = await query<{ id: string }>(
     `update public.students

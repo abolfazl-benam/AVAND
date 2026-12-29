@@ -9,8 +9,14 @@ import {
   isoDate,
   parseIsoDate,
   toFaDigits,
+  tehranIsoDate,
+  startOfJalaliMonth,
+  shiftJalaliMonth,
+  formatJalaliMonth,
 } from "@/lib/date";
-import { deletePaymentAction } from "@/actions/payments";
+import DeletePaymentButton from "@/components/DeletePaymentButton";
+import { Wallet, CircleDollarSign } from "lucide-react";
+import Link from "next/link";
 
 interface StudentFinanceRow {
   id: string;
@@ -24,7 +30,7 @@ interface PaymentRow {
   id: string;
   full_name: string;
   amount: string | number;
-  paid_at: string | Date;
+  paid_at: string;
   covers_sessions: number | null;
   method: string | null;
 }
@@ -33,9 +39,9 @@ export default async function FinancePage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const now = new Date();
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  const monthNext = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const today = parseIsoDate(tehranIsoDate());
+  const monthStart = startOfJalaliMonth(today);
+  const monthNext = shiftJalaliMonth(monthStart, 1);
 
   const students = await query<StudentFinanceRow>(
     `select s.id, s.full_name, s.session_rate, s.is_active,
@@ -47,7 +53,7 @@ export default async function FinancePage() {
   );
 
   const payments = await query<PaymentRow>(
-    `select p.id, st.full_name, p.amount, p.paid_at, p.covers_sessions, p.method
+    `select p.id, st.full_name, p.amount, to_char(p.paid_at, 'YYYY-MM-DD') as paid_at, p.covers_sessions, p.method
      from public.payments p
      join public.students st on st.id = p.student_id
      where p.teacher_id = $1
@@ -83,25 +89,23 @@ export default async function FinancePage() {
   }));
 
   return (
-    <div className="mx-auto max-w-md space-y-5 px-4 pb-24 pt-6">
-      <h1 className="text-xl font-bold">{fa.finance.title}</h1>
+    <div className="mm-page space-y-5">
+      <header className="mm-page-heading"><div><h1>{fa.finance.title}</h1><p>{formatJalaliMonth(today)}</p></div></header>
 
       {/* خلاصه ماه */}
-      <div className="grid grid-cols-2 gap-2 text-center">
-        <div className="rounded-2xl border bg-white p-3 shadow-sm">
-          <p className="text-sm font-bold text-emerald-700">
+      <div className="grid grid-cols-2 gap-3">
+        <div className="mm-surface mm-finance-metric mm-income-metric">
+          <CircleDollarSign size={23} className="text-mm-primary" />
+          <p className="font-bold text-emerald-700">
             {formatToman(receivedThisMonth)}
           </p>
           <p className="mt-1 text-[11px] text-gray-500">
             {fa.finance.receivedThisMonth}
           </p>
         </div>
-        <div
-          className={`rounded-2xl border bg-white p-3 shadow-sm ${
-            debtors.length > 0 ? "border-red-200 bg-red-50" : ""
-          }`}
-        >
-          <p className="text-sm font-bold text-red-700">
+        <div className="mm-surface mm-finance-metric mm-debt-metric">
+          <Wallet size={23} className={debtors.length > 0 ? "text-red-700" : "text-mm-primary"} />
+          <p className="font-bold text-red-700">
             {formatToman(totalDebtToman)}
           </p>
           <p className="mt-1 text-[11px] text-gray-500">
@@ -113,6 +117,7 @@ export default async function FinancePage() {
       {/* ثبت پرداخت */}
       <PaymentModal students={studentOptions} />
 
+      <div className="mm-finance-grid">
       {/* لیست بدهکاران */}
       <section>
         <h2 className="mb-2 text-sm font-bold">
@@ -135,7 +140,7 @@ export default async function FinancePage() {
                   className="flex items-center justify-between gap-2 rounded-xl border border-red-200 bg-white p-3 text-sm shadow-sm"
                 >
                   <div>
-                    <div className="font-bold">{s.full_name}</div>
+                    <Link href={`/students/${s.id}`} className="font-bold hover:underline">{s.full_name}</Link>
                     <div className="mt-0.5 text-xs text-red-700">
                       {toFaDigits(debtSessions)} جلسه بدهکار
                       {rate > 0 ? ` • ${formatToman(debtToman)}` : ""}
@@ -159,7 +164,7 @@ export default async function FinancePage() {
         ) : (
           <div className="space-y-2">
             {payments.map((p) => {
-              const d = new Date(p.paid_at);
+              const d = parseIsoDate(p.paid_at);
               const methodLabel =
                 p.method && p.method in fa.finance.methods
                   ? fa.finance.methods[p.method as keyof typeof fa.finance.methods]
@@ -186,14 +191,7 @@ export default async function FinancePage() {
                       {methodLabel ? ` • ${methodLabel}` : ""}
                     </span>
 
-                    <form action={deletePaymentAction.bind(null, p.id)}>
-                      <button
-                        type="submit"
-                        className="text-red-600 hover:underline"
-                      >
-                        {fa.delete}
-                      </button>
-                    </form>
+                    <DeletePaymentButton id={p.id} />
                   </div>
                 </div>
               );
@@ -201,6 +199,7 @@ export default async function FinancePage() {
           </div>
         )}
       </section>
+      </div>
     </div>
   );
 }

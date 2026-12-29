@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { query } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth-helpers";
 import { fa } from "@/lib/fa";
-import { signOutAction } from "@/actions/auth";
 import ProfileNameForm from "@/components/ProfileNameForm";
 import { formatJalaliDate, parseIsoDate } from "@/lib/date";
 import TelegramConnect from "@/components/TelegramConnect";
@@ -44,7 +43,7 @@ const prof = await query<{ telegram_chat_id: string | null }>(
       <h1 className="text-xl font-bold">{fa.settings.title}</h1>
 
       {/* اطلاعات حساب */}
-      <section className="rounded-2xl border bg-white p-4 shadow-sm">
+      <section id="profile" className="rounded-2xl border bg-white p-4 shadow-sm">
         <h2 className="mb-3 text-sm font-bold">
           {fa.settings.profileSection}
         </h2>
@@ -65,7 +64,7 @@ const prof = await query<{ telegram_chat_id: string | null }>(
       </section>
 
       {/* وضعیت اشتراک */}
-      <section className="rounded-2xl border bg-white p-4 shadow-sm">
+      <section id="subscription" className="rounded-2xl border bg-white p-4 shadow-sm">
         <h2 className="mb-2 text-sm font-bold">
           {fa.settings.subscriptionSection}
         </h2>

@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { Ellipsis, ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { fa } from "@/lib/fa";
-import { toFaDigits } from "@/lib/date";
+import { formatToman } from "@/lib/date";
 import Swipeable from "@/components/ui/Swipeable";
 import StudentForm from "@/components/StudentForm";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
@@ -31,6 +32,7 @@ export default function StudentCard({ student: s }: { student: StudentListRow })
   const confirm = useConfirm();
   const toast = useToast();
   const [editOpen, setEditOpen] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
 
   const balance = Number(s.balance || 0);
   const rate = s.session_rate ? Number(s.session_rate) : 0;
@@ -100,40 +102,22 @@ export default function StudentCard({ student: s }: { student: StudentListRow })
             </span>
           </div>
 
-          {rate > 0 && (
-            <div className="mt-4 text-sm text-mm-muted">
-              شهریه هر جلسه: {toFaDigits(rate.toLocaleString("fa-IR"))} تومان
+          <div className="mm-student-money">
+            <div><span>{fa.students.feeLabel}</span><strong>{rate > 0 ? formatToman(rate) : "—"}</strong></div>
+            <div><span>{fa.students.dueAmount}</span><strong className={balance < 0 && rate > 0 ? "text-red-700" : ""}>{balance < 0 && rate <= 0 ? "—" : formatToman(Math.max(0, -balance) * rate)}</strong></div>
+          </div>
+          {s.notes && <p className="mt-2 text-xs text-mm-muted break-words">{s.notes}</p>}
+          <div className="mm-session-actions flex flex-wrap items-center justify-between gap-2">
+            <Link href={`/students/${s.id}`} className="mm-profile-link">{fa.students.openProfile}<ChevronLeft size={17} /></Link>
+            <button type="button" onClick={() => setActionsOpen(v => !v)} aria-label={fa.students.moreActions} aria-expanded={actionsOpen} className="mm-icon-button"><Ellipsis size={21} /></button>
+          </div>
+          {actionsOpen && (
+            <div className="mm-card-actions flex flex-wrap gap-2">
+              <button type="button" onClick={() => { setEditOpen(true); setActionsOpen(false); }} className="mm-secondary-button">{fa.edit}</button>
+              <button type="button" onClick={handleToggleActive} className="mm-secondary-button">{s.is_active ? fa.students.inactive : fa.students.active}</button>
+              <button type="button" onClick={handleDelete} className="mm-secondary-button mm-danger-button">{fa.delete}</button>
             </div>
           )}
-          {s.notes && (
-            <div className="mt-1 text-xs text-stone-600">{s.notes}</div>
-          )}
-
-          <div className="mm-session-actions flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setEditOpen(true)}
-              className="mm-secondary-button"
-            >
-              {fa.edit}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleToggleActive}
-              className="mm-secondary-button"
-            >
-              {s.is_active ? fa.students.inactive : fa.students.active}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleDelete}
-              className="mm-secondary-button mm-danger-button"
-            >
-              {fa.delete}
-            </button>
-          </div>
         </div>
       </Swipeable>
 

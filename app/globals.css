@@ -201,3 +201,105 @@ body {
   .animate-fade-in, .animate-slide-up, .animate-pop { animation: none; }
   .mm-stat, .mm-nav-link, .mm-primary-button { transition: none; }
 }
+
+/* Phase 2 — purposeful colour, calendar and form interactions. */
+:root {
+  --background: #EAF2F0;
+  --mm-control: #F1F6F4;
+  --mm-border: #CFDEDB;
+}
+.mm-stat-calendar { background: #E0F1ED; }
+.mm-stat-students { background: #E6EFF7; border-color: #D0E0EF; }
+.mm-stat-students .mm-stat-icon { background: #D5E4F0; color: #355A78; }
+.mm-stat-wallet { background: #E9F3EC; }
+.mm-stat.is-warning { background: #FFF1EA; border-color: #ECCFC1; }
+.mm-secondary-button { background: var(--mm-control); }
+.mm-secondary-button:hover, .mm-icon-button:hover { background: var(--mm-soft); }
+.mm-icon-button { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; height: 40px; width: 40px; border: 1px solid var(--mm-border); border-radius: 10px; background: var(--mm-control); color: var(--mm-primary-hover); }
+.mm-profile-link { display: inline-flex; align-items: center; gap: 5px; font-size: .83rem; font-weight: 700; color: var(--mm-primary-hover); min-height: 36px; }
+.mm-profile-link:hover { text-decoration: underline; }
+.mm-account-wrap { position: relative; margin-top: auto; }
+.mm-sidebar-account { width: 100%; text-align: start; color: #E3EFED; }
+.mm-sidebar-account:hover { color: white; }
+.mm-account-menu { position: absolute; inset-inline: 0; bottom: calc(100% + 10px); z-index: 10; background: white; color: var(--foreground); padding: 8px; border: 1px solid var(--mm-border); border-radius: 14px; box-shadow: 0 7px 22px rgb(0 0 0 / .15); }
+.mm-account-menu a, .mm-account-logout { display: flex; align-items: center; gap: 10px; min-height: 42px; font-size: .84rem; padding: 8px; width: 100%; border-radius: 8px; }
+.mm-account-menu a:hover { background: var(--mm-soft); }
+.mm-account-logout { color: #A63F38; }
+.mm-account-logout:hover { background: #FCE8E6; }
+.mm-account-menu-divider { margin: 4px; border-top: 1px solid var(--mm-border); }
+.mm-dashboard-body { display: grid; gap: 20px; align-items: start; }
+.mm-dashboard-summary { display: grid; gap: 16px; }
+.mm-next-card { background: var(--mm-sidebar); border-radius: 18px; padding: 20px; color: #ECF7F5; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--mm-shadow); }
+.mm-next-card h2, .mm-finance-summary h2 { display: flex; align-items: center; gap: 9px; font-size: .95rem; font-weight: 700; }
+.mm-next-card p { color: #BCD9D4; font-size: .82rem; }
+.mm-next-name { font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
+.mm-summary-link { display: flex; gap: 6px; align-items: center; font-size: .82rem; font-weight: 700; color: #E1F7F0; width: fit-content; }
+.mm-summary-link:hover { text-decoration: underline; }
+.mm-finance-summary { padding: 20px; background: #F7FAF8; display: flex; flex-direction: column; gap: 12px; }
+.mm-finance-line { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; font-size: .78rem; color: var(--mm-muted); padding-block: 9px; border-bottom: 1px solid var(--mm-border); }
+.mm-finance-line strong { color: var(--foreground); font-size: .85rem; }
+.mm-finance-line strong.text-red-700 { color: #A63F38; }
+.mm-calendar { padding: 16px; margin-bottom: 24px; }
+.mm-calendar-toolbar { display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.mm-calendar-toolbar h2 { font-size: 1rem; }
+.mm-calendar-switch { display: inline-flex; background: #DCE7E4; border-radius: 12px; padding: 4px; gap: 3px; }
+.mm-calendar-switch a { padding: 8px 18px; border-radius: 9px; font-size: .84rem; color: var(--mm-muted); }
+.mm-calendar-switch a.is-active { color: white; background: var(--mm-primary); font-weight: 700; }
+.mm-calendar-weekdays, .mm-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.mm-calendar-weekdays { margin-bottom: 8px; font-size: .65rem; color: var(--mm-muted); text-align: center; }
+.mm-calendar-day { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; min-height: 49px; min-width: 0; border: 1px solid var(--mm-border); border-radius: 9px; background: #F5F8F7; color: var(--foreground); padding: 5px 2px; font-size: .95rem; }
+.mm-calendar-day.has-sessions { background: #D8EDE6; color: var(--mm-primary-hover); border-color: #9CCDC0; }
+.mm-calendar-day.is-today { border: 2px solid var(--mm-primary); }
+.mm-calendar-day.is-selected { color: white; background: var(--mm-primary); border-color: var(--mm-primary); }
+.mm-calendar-day:hover:not(.is-selected) { border-color: var(--mm-primary); }
+.mm-calendar-count { font-size: .65rem; text-align: center; line-height: 1.2; }
+.mm-calendar-blank { min-height: 49px; }
+.mm-calendar-legend { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 14px; color: var(--mm-muted); font-size: .75rem; }
+.mm-calendar-legend span { display: flex; gap: 6px; align-items: center; }
+.mm-calendar-legend i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.mm-legend-dot { background: #D8EDE6; border: 1px solid #9CCDC0; }
+.mm-legend-today { border: 2px solid var(--mm-primary); }
+.mm-date-field { min-width: 0; }
+.mm-date-field legend { margin-bottom: 5px; color: var(--mm-muted); font-size: .77rem; }
+.mm-date-selects { display: grid; grid-template-columns: 1fr 1.6fr 1.2fr; gap: 7px; }
+.mm-date-selects select, .mm-input, .mm-student-dialog input:not([type="hidden"]), .mm-student-dialog textarea, .mm-student-dialog select, .mm-modal-panel input, .mm-modal-panel select, .mm-modal-panel textarea {
+  min-width: 0; width: 100%; min-height: 42px; border: 1px solid var(--mm-border); border-radius: 10px; background: var(--mm-control); color: var(--foreground); padding: 9px 10px; font-size: .875rem;
+}
+.mm-date-selects select:focus, .mm-student-dialog input:focus, .mm-student-dialog textarea:focus { background: white; }
+.mm-input:disabled { opacity: .65; }
+.mm-student-dialog { border: none; background: transparent; padding: 0; width: min(94vw, 560px); max-width: 100vw; max-height: 90svh; margin: auto; color: var(--foreground); overflow: auto; }
+.mm-student-dialog::backdrop { background: rgb(15 40 43 / .55); }
+.mm-student-dialog-content { padding: 22px; background: white; border-radius: 20px; }
+.mm-student-money { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 15px; }
+.mm-student-money > div { background: var(--mm-control); padding: 10px; border-radius: 10px; min-width: 0; }
+.mm-student-money span { color: var(--mm-muted); font-size: .72rem; display: block; margin-bottom: 5px; }
+.mm-student-money strong { font-size: .85rem; overflow-wrap: anywhere; }
+.mm-card-actions { padding: 10px 0 0; }
+.mm-finance-metric { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.mm-finance-metric .font-bold { font-size: clamp(.85rem, 2vw, 1.35rem); overflow-wrap: anywhere; }
+.mm-income-metric { background: #E0F1ED; }
+.mm-debt-metric { background: #FFF1EA; border-color: #ECCFC1; }
+.mm-finance-grid { display: grid; gap: 20px; align-items: start; }
+@media (min-width: 640px) {
+  .mm-calendar { padding: 22px; }
+  .mm-calendar-weekdays, .mm-calendar-grid { gap: 8px; }
+  .mm-calendar-weekdays { font-size: .8rem; }
+  .mm-calendar-day { min-height: 65px; font-size: 1.15rem; }
+  .mm-calendar-count { font-size: .72rem; }
+  .mm-finance-metric { padding: 22px; }
+}
+@media (min-width: 1024px) {
+  .mm-sidebar { z-index: 25; }
+}
+@media (min-width: 1150px) {
+  .mm-dashboard-body { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 22px; }
+  .mm-finance-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+}
+@media (max-width: 639px) {
+  .mm-student-dialog { position: fixed; inset: auto 0 0; width: 100%; margin: 0; max-height: 92svh; }
+  .mm-student-dialog-content { padding: 18px 16px calc(22px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; }
+  .mm-calendar { padding: 12px; }
+  .mm-calendar-weekdays { font-size: .6rem; }
+  .mm-calendar-count { font-size: .55rem; }
+  .mm-stat-students .mm-stat-label, .mm-stat-wallet .mm-stat-label { overflow-wrap: anywhere; }
+}

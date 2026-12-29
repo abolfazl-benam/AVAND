@@ -4,9 +4,11 @@ import { pool } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth-helpers";
 import { fa } from "@/lib/fa";
 import DeletePaymentButton from "@/components/DeletePaymentButton";
+import PaymentModal from "@/components/PaymentModal";
 import {
   formatJalaliDate,
-  formatTime,
+  formatTimeTehran,
+  formatTehranJalaliDate,
   formatToman,
   parseIsoDate,
   addMinutes,
@@ -43,7 +45,7 @@ export default async function StudentDetailPage({
   const { id } = await params;
 
   const stResult = await pool.query(
-    `select id, full_name, grade, subject, parent_phone, session_rate::int,
+    `select id, full_name, grade, subject, parent_phone, session_rate,
             notes, is_active
      from public.students
      where id = $1 and teacher_id = $2`,
@@ -66,7 +68,7 @@ export default async function StudentDetailPage({
   );
   const paymentsResult = await pool.query(
     `select id, to_char(paid_at, 'YYYY-MM-DD') as paid_at,
-            amount::int as amount, covers_sessions, method, note
+            amount, covers_sessions, method, note
      from public.payments
      where student_id = $1 and teacher_id = $2
      order by paid_at desc
@@ -78,13 +80,14 @@ export default async function StudentDetailPage({
   const sessions = sessionsResult.rows;
   const payments = paymentsResult.rows;
 
-  const totalPaid = payments.reduce(
-    (sum: number, p: { amount: number }) => sum + Number(p.amount),
-    0
+  const totals = await pool.query(
+    `select
+       (select coalesce(sum(amount), 0) from public.payments where student_id = $1 and teacher_id = $2) as total_paid,
+       (select count(*) from public.sessions where student_id = $1 and teacher_id = $2 and status = 'done') as done_count`,
+    [id, user.id]
   );
-  const doneCount = sessions.filter(
-    (s: { status: string }) => s.status === "done"
-  ).length;
+  const totalPaid = Number(totals.rows[0]?.total_paid ?? 0);
+  const doneCount = Number(totals.rows[0]?.done_count ?? 0);
 
   const badge =
     balance > 0
@@ -100,13 +103,13 @@ export default async function StudentDetailPage({
       : { text: fa.students.settled, cls: "bg-gray-100 text-gray-600" };
 
   return (
-    <div className="mx-auto max-w-md px-4 pb-24 pt-6">
+    <div className="mm-page">
       <Link href="/students" className="text-xs text-emerald-700 underline">
         ‹ {fa.studentDetail.backToList}
       </Link>
 
       <div className="mt-3 flex items-center gap-2">
-        <h1 className="text-xl font-bold">{st.full_name}</h1>
+        <h1 className="text-2xl font-bold">{st.full_name}</h1>
         {!st.is_active && (
           <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] text-gray-500">
             {fa.students.inactive}
@@ -150,12 +153,9 @@ export default async function StudentDetailPage({
         </div>
       </div>
 
-      <Link
-        href="/finance"
-        className="mb-6 block rounded-xl bg-emerald-600 py-2.5 text-center text-sm font-bold text-white"
-      >
-        {fa.studentDetail.addPayment}
-      </Link>
+      <div className="mb-6">
+        <PaymentModal students={[{ id: st.id, full_name: st.full_name, session_rate: st.session_rate ? Number(st.session_rate) : null }]} defaultStudentId={st.id} />
+      </div>
 
       <h2 className="mb-3 font-bold">{fa.studentDetail.sessionsTitle}</h2>
       {sessions.length === 0 ? (
@@ -179,7 +179,7 @@ export default async function StudentDetailPage({
                 className="mb-2 rounded-2xl border bg-white p-3 text-sm shadow-sm"
               >
                 <div className="flex items-center">
-                  <p className="font-bold">{formatJalaliDate(start)}</p>
+                  <p className="font-bold">{formatTehranJalaliDate(start)}</p>
                   <span className="flex-1" />
                   <span
                     className={`rounded-full px-2 py-0.5 text-[11px] ${stl.cls}`}
@@ -189,8 +189,8 @@ export default async function StudentDetailPage({
                 </div>
                 <p className="mt-1 text-xs text-gray-500">
                   {[
-                    `${toFaDigits(formatTime(start))} تا ${toFaDigits(
-                      formatTime(addMinutes(start, s.duration_minutes))
+                    `${toFaDigits(formatTimeTehran(start))} تا ${toFaDigits(
+                      formatTimeTehran(addMinutes(start, s.duration_minutes))
                     )}`,
                     s.topics_covered,
                   ]

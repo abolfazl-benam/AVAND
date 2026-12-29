@@ -7,7 +7,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { signOutAction } from "@/actions/auth";
 
-export default function LogoutButton() {
+export default function LogoutButton({ className }: { className?: string }) {
   const router = useRouter();
   const toast = useToast();
   const confirm = useConfirm();
@@ -21,7 +21,7 @@ export default function LogoutButton() {
         await signOutAction();
         router.push("/login");
       }}
-      className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 py-3 text-sm font-bold text-red-700"
+      className={className ?? "flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 py-3 text-sm font-bold text-red-700"}
     >
       <LogOut size={16} />
       {fa.settings.logout}

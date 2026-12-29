@@ -1,5 +1,5 @@
 // تبدیل تاریخ میلادی-جلالی و ابزارهای تاریخ — تنها محل منطق تاریخ (قانون SPEC)
-import { toJalaali } from "jalaali-js";
+import { toJalaali, toGregorian, jalaaliMonthLength } from "jalaali-js";
 
 export const TEHRAN_TZ = "Asia/Tehran";
 
@@ -18,11 +18,11 @@ export function toEnDigits(input: string): string {
   });
 }
 
-const JALALI_MONTHS = [
+export const JALALI_MONTHS = [
   "فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور",
   "مهر","آبان","آذر","دی","بهمن","اسفند",
 ];
-const WEEKDAYS = ["شنبه","یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه"];
+export const WEEKDAYS = ["شنبه","یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه"];
 
 /** تاریخ جلالی از یک Date میلادی */
 export function toJalali(d: Date) {
@@ -123,7 +123,9 @@ const TEHRAN_TIME_FMT = new Intl.DateTimeFormat("en-GB", {
 
 /** «YYYY-MM-DD» به تقویم تهران */
 export function tehranIsoDate(d: Date = new Date()): string {
-  return TEHRAN_DATE_FMT.format(d);
+  const parts = TEHRAN_DATE_FMT.formatToParts(d);
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
 /** بازه UTC یک روز کامل تهران: offsetDays=0 امروز، ۱ فردا */
@@ -137,4 +139,50 @@ export function tehranDayBounds(offsetDays = 0): { start: Date; end: Date } {
 /** «۱۶:۰۰» به وقت تهران */
 export function formatTimeTehran(d: Date): string {
   return toFaDigits(TEHRAN_TIME_FMT.format(d));
+}
+
+/** Date-only values are Gregorian ISO internally; the UI is always Jalali. */
+export function validIsoDate(value: string | undefined): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const d = parseIsoDate(value);
+  return Number.isFinite(d.getTime()) && d.getFullYear() >= 1900 &&
+    d.getFullYear() <= 2200 && isoDate(d) === value;
+}
+
+export function fromJalali(jy: number, jm: number, jd: number): Date {
+  const g = toGregorian(jy, jm, jd);
+  return new Date(g.gy, g.gm - 1, g.gd);
+}
+
+export function jalaliMonthLength(jy: number, jm: number): number {
+  return jalaaliMonthLength(jy, jm);
+}
+
+export function startOfJalaliMonth(d: Date): Date {
+  const j = toJalali(d);
+  return fromJalali(j.jy, j.jm, 1);
+}
+
+export function shiftJalaliMonth(d: Date, count: number): Date {
+  const j = toJalali(d);
+  const index = j.jy * 12 + j.jm - 1 + count;
+  return fromJalali(Math.floor(index / 12), index % 12 + 1, 1);
+}
+
+export function formatJalaliMonth(d: Date): string {
+  const j = toJalali(d);
+  return `${JALALI_MONTHS[j.jm - 1]} ${toFaDigits(j.jy)}`;
+}
+
+/** Contemporary Iran time (UTC+03:30). No dependency on host timezone. */
+export function tehranDateTime(date: string, time = "00:00"): Date {
+  return new Date(`${date}T${time}:00+03:30`);
+}
+
+export function tehranTimeInput(d: Date): string {
+  return TEHRAN_TIME_FMT.format(d);
+}
+
+export function formatTehranJalaliDate(d: Date): string {
+  return formatJalaliDate(parseIsoDate(tehranIsoDate(d)));
 }

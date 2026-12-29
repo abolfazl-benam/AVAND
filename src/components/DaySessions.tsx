@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CalendarDays, Plus, Clock, Users } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { fa } from "@/lib/fa";
-import { formatTime, addMinutes, toFaDigits } from "@/lib/date";
+import { formatTimeTehran, addMinutes, toFaDigits, tehranIsoDate, tehranTimeInput } from "@/lib/date";
+import JalaliDateInput from "@/components/JalaliDateInput";
 import {
   createSessionAction,
   updateSessionAction,
@@ -54,6 +55,7 @@ const STATUS_STYLE: Record<string, { label: string; cls: string }> = {
 
 const EMPTY_FORM = {
   studentId: "",
+  date: "",
   time: "17:00",
   duration: 60,
   location: "home" as LocationKey,
@@ -80,6 +82,7 @@ export default function DaySessions({
   title?: string;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const toast = useToast();
   const confirm = useConfirm();
 
@@ -93,6 +96,7 @@ export default function DaySessions({
   function openAdd() {
     setForm({
       ...EMPTY_FORM,
+      date,
       studentId: students[0]?.id ?? "",
     });
     setConflict(null);
@@ -101,11 +105,10 @@ export default function DaySessions({
 
   function openEdit(s: SessionRow) {
     const d = new Date(s.starts_at);
-    const hh = String(d.getHours()).padStart(2, "0");
-    const mm = String(d.getMinutes()).padStart(2, "0");
     setForm({
       studentId: s.student_id,
-      time: `${hh}:${mm}`,
+      date: tehranIsoDate(d),
+      time: tehranTimeInput(d),
       duration: s.duration_minutes,
       location:
         s.location && s.location in fa.sessions.locations
@@ -130,6 +133,7 @@ export default function DaySessions({
       ? await updateSessionAction({
           id: modal.edit.id,
           studentId: form.studentId,
+          date: form.date,
           time: form.time,
           durationMinutes: form.duration,
           location: form.location,
@@ -138,7 +142,7 @@ export default function DaySessions({
         })
       : await createSessionAction({
           studentId: form.studentId,
-          date,
+          date: form.date,
           time: form.time,
           durationMinutes: form.duration,
           location: form.location,
@@ -159,6 +163,9 @@ export default function DaySessions({
 
     close();
     toast(fa.sessions.saved, "success");
+    if (pathname === "/calendar" && form.date !== date) {
+      router.push(`/calendar?day=${form.date}`);
+    }
     router.refresh();
   }
 
@@ -183,7 +190,7 @@ export default function DaySessions({
     router.refresh();
   }
 
-  if (students.length === 0) {
+  if (students.length === 0 && sessions.length === 0) {
     return (
       <div className="mm-surface mm-empty">
         <span className="mm-empty-icon"><Users size={26} aria-hidden="true" /></span>
@@ -200,7 +207,7 @@ export default function DaySessions({
     <section className="mm-session-section">
       <div className="mm-session-toolbar">
         <h2 className="mm-section-title">{title ?? fa.sessions.dailyTitle}</h2>
-        <button type="button" onClick={openAdd} className="mm-primary-button">
+        <button type="button" onClick={openAdd} disabled={students.length === 0} className="mm-primary-button">
           <Plus size={18} aria-hidden="true" />
           {fa.calendar.addOnDay}
         </button>
@@ -229,14 +236,14 @@ export default function DaySessions({
                   <Link href={`/students/${s.student_id}`} className="mm-session-name hover:underline">{s.full_name}</Link>
                   <p className="mt-1 text-xs text-mm-muted">{locationLabel(s.location)}</p>
                 </div>
-                <span className="mm-session-time" dir="ltr">{formatTime(start)}</span>
+                <span className="mm-session-time" dir="ltr">{formatTimeTehran(start)}</span>
                 <span className={`rounded-full px-3 py-1 text-xs ${st.cls}`}>{st.label}</span>
               </div>
 
               <p className="mm-session-details">
                 <Clock size={15} aria-hidden="true" />
                 <span>{[
-                  `${formatTime(start)} تا ${formatTime(end)}`,
+                  `${formatTimeTehran(start)} تا ${formatTimeTehran(end)}`,
                   s.topics_covered,
                 ].filter(Boolean).join(" · ")}</span>
               </p>
@@ -317,6 +324,7 @@ export default function DaySessions({
             </h2>
 
             <div className="space-y-3">
+              <JalaliDateInput label={fa.sessions.date} value={form.date} onChange={(value) => { setForm({ ...form, date: value }); setConflict(null); }} />
               <label className="block">
                 <span className="mb-1 block text-xs text-gray-500">
                   {fa.sessions.student}
@@ -324,11 +332,14 @@ export default function DaySessions({
                 <select
                   value={form.studentId}
                   onChange={(e) =>
-                    setForm({ ...form, studentId: e.target.value })
+                    { setForm({ ...form, studentId: e.target.value }); setConflict(null); }
                   }
                   className="w-full rounded-xl border px-3 py-2 text-sm"
                 >
                   <option value="">{fa.sessions.chooseStudent}</option>
+                  {modal.edit && !students.some(st => st.id === modal.edit?.student_id) && (
+                    <option value={modal.edit.student_id}>{modal.edit.full_name}</option>
+                  )}
                   {students.map((st) => (
                     <option key={st.id} value={st.id}>
                       {st.full_name}
@@ -347,7 +358,7 @@ export default function DaySessions({
                     dir="ltr"
                     value={form.time}
                     onChange={(e) =>
-                      setForm({ ...form, time: e.target.value })
+                      { setForm({ ...form, time: e.target.value }); setConflict(null); }
                     }
                     className="w-full rounded-xl border px-3 py-2 text-sm text-left"
                   />
@@ -360,7 +371,7 @@ export default function DaySessions({
                   <select
                     value={form.duration}
                     onChange={(e) =>
-                      setForm({ ...form, duration: Number(e.target.value) })
+                      { setForm({ ...form, duration: Number(e.target.value) }); setConflict(null); }
                     }
                     className="w-full rounded-xl border px-3 py-2 text-sm"
                   >
@@ -431,7 +442,7 @@ export default function DaySessions({
                 <button
                   type="button"
                   onClick={() => save(false)}
-                  disabled={pending || !form.studentId}
+                  disabled={pending || !form.studentId || !form.time}
                   className="flex-1 rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white disabled:opacity-50"
                 >
                   {pending ? fa.loading : fa.save}

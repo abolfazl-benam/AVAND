@@ -3,22 +3,16 @@
 import { revalidatePath } from "next/cache";
 import { pool } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth-helpers";
-import { toEnDigits } from "@/lib/date";
+import { toEnDigits, validIsoDate } from "@/lib/date";
+import { parseMoney } from "@/lib/money";
 
 type Res = { ok: true } | { ok: false; error: string };
 
-function parseAmount(raw: string | null): number | null {
-  const clean = toEnDigits(String(raw || "")).replace(/[^\d]/g, "");
-  if (!clean) return null;
-  const n = Number(clean);
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
-
 function parseCovers(raw: string | null): number | null {
-  const clean = toEnDigits(String(raw || "")).replace(/[^\d]/g, "");
-  if (!clean) return null;
+  const clean = toEnDigits(String(raw || "")).trim();
+  if (!/^\d+$/.test(clean)) return null;
   const n = Number(clean);
-  return Number.isInteger(n) && n >= 1 ? n : null;
+  return Number.isSafeInteger(n) && n >= 1 && n <= 2147483647 ? n : null;
 }
 
 export async function createPaymentAction(input: {
@@ -32,11 +26,11 @@ export async function createPaymentAction(input: {
   const user = await getCurrentUser();
   if (!user) return { ok: false, error: "unauthorized" };
 
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.paidAt)) {
+  if (!validIsoDate(input.paidAt)) {
     return { ok: false, error: "invalid_date" };
   }
 
-  const amount = parseAmount(input.amount);
+  const amount = parseMoney(input.amount);
   if (!amount) return { ok: false, error: "invalid_amount" };
 
   const covers = parseCovers(input.coversSessions);

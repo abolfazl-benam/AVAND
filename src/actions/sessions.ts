@@ -2,7 +2,7 @@
 
 import { pool } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth-helpers";
-import { parseIsoDate, formatTime, toEnDigits } from "@/lib/date";
+import { formatTimeTehran, tehranDateTime, tehranIsoDate, tehranTimeInput, toEnDigits, validIsoDate } from "@/lib/date";
 
 export type SessionConflict = { id: string; name: string; time: string };
 
@@ -34,12 +34,13 @@ async function findConflict(
   return {
     id: rows[0].id,
     name: rows[0].full_name,
-    time: formatTime(new Date(rows[0].starts_at)),
+    time: formatTimeTehran(new Date(rows[0].starts_at)),
   };
 }
 
 function parseTime(t: string): { h: number; m: number } | null {
   const clean = toEnDigits(t ?? "");
+  if (!/^\d{2}:\d{2}$/.test(clean)) return null;
   const [h, m] = clean.split(":").map(Number);
   if (
     !Number.isFinite(h) ||
@@ -80,8 +81,8 @@ export async function createSessionAction(input: {
     return { ok: false, error: "invalid_duration" };
   }
 
-  const startsAt = parseIsoDate(input.date);
-  startsAt.setHours(parsedTime.h, parsedTime.m, 0, 0);
+  if (!validIsoDate(input.date)) return { ok: false, error: "invalid_date" };
+  const startsAt = tehranDateTime(input.date, toEnDigits(input.time));
 
   if (!input.overrideConflict) {
     const conflict = await findConflict(user.id, startsAt, input.durationMinutes);
@@ -105,10 +106,11 @@ export async function createSessionAction(input: {
   return { ok: true, data: { id: rows[0].id } };
 }
 
-// ---------- ویرایش (بدون تغییر تاریخ) ----------
+// ---------- ویرایش جلسه ----------
 export async function updateSessionAction(input: {
   id: string;
   studentId?: string;
+  date?: string;
   time?: string;
   durationMinutes?: number;
   location?: string | null;
@@ -139,19 +141,15 @@ export async function updateSessionAction(input: {
   const oldStart: Date = new Date(cur.rows[0].starts_at);
   const duration = input.durationMinutes ?? cur.rows[0].duration_minutes;
 
-  let startsAt = new Date(oldStart);
-  if (input.time) {
-    const parsedTime = parseTime(input.time);
-    if (!parsedTime) return { ok: false, error: "invalid_time" };
-    startsAt.setHours(parsedTime.h, parsedTime.m, 0, 0);
-  }
-
-  const oldHm = `${String(oldStart.getHours()).padStart(2, "0")}:${String(
-    oldStart.getMinutes()
-  ).padStart(2, "0")}`;
-  const newHm = input.time ? toEnDigits(input.time) : oldHm;
-  const timeOrDurationChanged =
-    newHm !== oldHm || input.durationMinutes !== undefined;
+  if (![45, 60, 90, 120].includes(duration)) return { ok: false, error: "invalid_duration" };
+  const oldDate = tehranIsoDate(oldStart);
+  const nextDate = input.date ?? oldDate;
+  const time = input.time ?? tehranTimeInput(oldStart);
+  if (!validIsoDate(nextDate)) return { ok: false, error: "invalid_date" };
+  if (!parseTime(time)) return { ok: false, error: "invalid_time" };
+  const startsAt = tehranDateTime(nextDate, toEnDigits(time));
+  const timeOrDurationChanged = startsAt.getTime() !== oldStart.getTime() ||
+    duration !== cur.rows[0].duration_minutes;
 
   if (timeOrDurationChanged && !input.overrideConflict) {
     const conflict = await findConflict(user.id, startsAt, duration, input.id);

@@ -1,9 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Plus } from "lucide-react";
 import { createStudentAction, updateStudentAction } from "@/actions/students";
 import { fa } from "@/lib/fa";
+import GradeFields from "@/components/GradeFields";
+import { parseMoney } from "@/lib/money";
+import { useToast } from "@/components/ui/Toast";
+import { useRouter } from "next/navigation";
 
 interface StudentInitial {
   id: string;
@@ -36,15 +40,33 @@ export default function StudentForm({
   }
 
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
   const [pending, startTransition] = useTransition();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const toast = useToast();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (open && dialog.current && !dialog.current.open) dialog.current.showModal();
+  }, [open]);
+
+  function close() {
+    if (pending) return;
+    setError(null);
+    setOpen(false);
+  }
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (pending) return;
     setError(null);
-    setDone(false);
     const form = e.currentTarget;
     const fd = new FormData(form);
+    const rate = String(fd.get("session_rate") ?? "").trim();
+    if (rate && parseMoney(rate, true) === null) {
+      setError(fa.finance.invalidRate);
+      return;
+    }
 
     startTransition(async () => {
       const res =
@@ -56,9 +78,9 @@ export default function StudentForm({
         setError(res.error);
         return;
       }
-      setDone(true);
-      if (mode === "create") form.reset();
-      if (mode === "edit") setTimeout(() => setOpen(false), 400);
+      setOpen(false);
+      toast(fa.students.saved, "success");
+      router.refresh();
     });
   }
 
@@ -79,6 +101,7 @@ export default function StudentForm({
     const isSelect = target.tagName === "SELECT";
 
     if (e.key === "Enter") {
+      if (isSelect) return;
       if (isTextarea) {
         if (e.shiftKey) return;
         e.preventDefault();
@@ -147,26 +170,15 @@ export default function StudentForm({
   }
 
   return (
-    <div
-      className={
-        mode === "create"
-          ? "animate-fade-in mm-surface mm-form-card"
-          : "animate-fade-in mm-surface mm-form-card w-full"
-      }
-    >
-      <div className="mb-2 flex items-center justify-between">
-        <div className="text-sm font-bold">
+    <dialog ref={dialog} className="mm-student-dialog" aria-labelledby={titleId}
+      onCancel={(e) => { e.preventDefault(); close(); }}
+      onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <div className="mm-student-dialog-content">
+      <div className="mb-5 flex items-center justify-between">
+        <h2 id={titleId} className="text-lg font-bold">
           {mode === "create" ? fa.students.addTitle : fa.students.editTitle}
-        </div>
-        {(mode === "edit" || mode === "create") && (
-          <button
-            type="button"
-            onClick={() => { setOpen(false); setError(null); setDone(false); }}
-            className="mm-secondary-button"
-          >
-            {fa.cancel}
-          </button>
-        )}
+        </h2>
+        <button type="button" onClick={close} disabled={pending} className="mm-secondary-button">{fa.cancel}</button>
       </div>
 
       <form onSubmit={onSubmit} onKeyDown={handleKeyDown} className="grid gap-4">
@@ -178,30 +190,18 @@ export default function StudentForm({
           {fa.students.fullName}
           <input
             name="full_name"
+            autoFocus
             required
             defaultValue={student?.full_name || ""}
             className="rounded-lg border bg-white px-3 py-2 text-sm"
           />
         </label>
 
-        <div className="grid grid-cols-2 gap-2">
-          <label className="grid gap-1 text-xs">
-            {fa.students.grade}
-            <input
-              name="grade"
-              defaultValue={student?.grade || ""}
-              className="rounded-lg border bg-white px-3 py-2 text-sm"
-            />
-          </label>
-          <label className="grid gap-1 text-xs">
-            {fa.students.subject}
-            <input
-              name="subject"
-              defaultValue={student?.subject || ""}
-              className="rounded-lg border bg-white px-3 py-2 text-sm"
-            />
-          </label>
-        </div>
+        <GradeFields initial={student?.grade} />
+        <label className="grid gap-1 text-xs">
+          {fa.students.subject}
+          <input name="subject" defaultValue={student?.subject || ""} className="mm-input" />
+        </label>
 
         <div className="grid grid-cols-2 gap-2">
           <label className="grid gap-1 text-xs">
@@ -221,11 +221,13 @@ export default function StudentForm({
               dir="ltr"
               inputMode="numeric"
               defaultValue={student?.session_rate || ""}
+              placeholder="۳۵۰٬۰۰۰"
               className="rounded-lg border bg-white px-3 py-2 text-sm text-left"
             />
           </label>
         </div>
 
+        <p className="text-xs text-mm-muted">{fa.finance.amountHint}</p>
         <label className="grid gap-1 text-xs">
           {fa.students.notes}
           <textarea
@@ -241,12 +243,6 @@ export default function StudentForm({
             {error}
           </p>
         )}
-        {done && (
-          <p className="rounded-lg bg-emerald-50 p-2 text-center text-xs text-emerald-700">
-            با موفقیت ذخیره شد
-          </p>
-        )}
-
         <button
           type="submit"
           disabled={pending}
@@ -255,6 +251,7 @@ export default function StudentForm({
           {pending ? fa.loading : fa.save}
         </button>
       </form>
-    </div>
+      </div>
+    </dialog>
   );
 }
