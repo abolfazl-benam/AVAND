@@ -1,9 +1,11 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
+import { CalendarDays, Users, Wallet } from "lucide-react";
 import { query } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth-helpers";
 import { fa } from "@/lib/fa";
 import DaySessions, { type SessionRow } from "@/components/DaySessions";
-import { startOfDay, endOfDay, isoDate, toFaDigits } from "@/lib/date";
+import { startOfDay, endOfDay, isoDate, toFaDigits, formatJalaliWeekday } from "@/lib/date";
 
 interface RawTodaySession {
   id: string;
@@ -73,26 +75,29 @@ export default async function DashboardPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-md px-4 pb-24 pt-6">
-      <h1 className="mb-1 text-xl font-bold">{fa.dashboard.title}</h1>
-      <p className="mb-5 text-xs text-gray-500">
-        {fa.dashboard.todaysSessions}
-      </p>
+    <div className="mm-page">
+      <header className="mm-page-heading">
+        <div>
+          <p>{fa.dashboard.title}</p>
+          <h1>{fa.dashboard.greeting.replace("{name}", user.full_name)}</h1>
+        </div>
+        <span className="mm-date-chip">
+          <CalendarDays size={18} aria-hidden="true" />
+          {formatJalaliWeekday(now)}
+        </span>
+      </header>
 
-      <div className="mb-6 grid grid-cols-3 gap-2 text-center">
-        <Stat num={todaySessions.length} label={fa.dashboard.todayCount} />
-        <Stat num={stats.active_count} label={fa.dashboard.activeStudents} />
-        <Stat
-          num={stats.debtors_count}
-          label={fa.dashboard.debtorsCount}
-          warn={stats.debtors_count > 0}
-        />
+      <div className="mm-kpis">
+        <Stat num={todaySessions.length} label={fa.dashboard.todayCount} href="/calendar" icon="calendar" />
+        <Stat num={stats.active_count} label={fa.dashboard.activeStudents} href="/students" icon="students" />
+        <Stat num={stats.debtors_count} label={fa.dashboard.debtorsCount} href="/finance" icon="wallet" warn={stats.debtors_count > 0} />
       </div>
 
       <DaySessions
         date={isoDate(now)}
         sessions={sessionsForClient}
         students={activeStudents}
+        title={fa.dashboard.todaysSessions}
       />
     </div>
   );
@@ -101,22 +106,22 @@ export default async function DashboardPage() {
 function Stat({
   num,
   label,
+  href,
+  icon,
   warn,
 }: {
   num: number;
   label: string;
+  href: string;
+  icon: "calendar" | "students" | "wallet";
   warn?: boolean;
 }) {
+  const Icon = icon === "calendar" ? CalendarDays : icon === "students" ? Users : Wallet;
   return (
-    <div
-      className={`rounded-2xl border bg-white p-3 shadow-sm ${
-        warn ? "border-red-300 bg-red-50" : ""
-      }`}
-    >
-      <p className={`text-lg font-bold ${warn ? "text-red-700" : ""}`}>
-        {toFaDigits(num)}
-      </p>
-      <p className="mt-0.5 text-[11px] text-gray-500">{label}</p>
-    </div>
+    <Link href={href} className={`mm-stat ${warn ? "is-warning" : ""}`}>
+      <span className="mm-stat-icon"><Icon size={21} strokeWidth={1.8} aria-hidden="true" /></span>
+      <span className="mm-stat-value">{toFaDigits(num)}</span>
+      <span className="mm-stat-label">{label}</span>
+    </Link>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { CalendarDays, Plus, Clock, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { fa } from "@/lib/fa";
 import { formatTime, addMinutes, toFaDigits } from "@/lib/date";
@@ -35,11 +36,11 @@ const LOCATIONS: readonly LocationKey[] = ["home", "student_home", "online"];
 const STATUS_STYLE: Record<string, { label: string; cls: string }> = {
   scheduled: {
     label: fa.sessions.status.scheduled,
-    cls: "bg-emerald-100 text-emerald-800",
+    cls: "bg-mm-soft text-mm-primary",
   },
   done: {
     label: fa.sessions.status.done,
-    cls: "bg-gray-100 text-gray-500",
+    cls: "bg-emerald-50 text-emerald-800",
   },
   canceled: {
     label: fa.sessions.status.canceled,
@@ -71,10 +72,12 @@ export default function DaySessions({
   date,
   sessions,
   students,
+  title,
 }: {
   date: string; // YYYY-MM-DD
   sessions: SessionRow[];
   students: StudentOpt[];
+  title?: string;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -182,34 +185,35 @@ export default function DaySessions({
 
   if (students.length === 0) {
     return (
-      <div className="rounded-2xl border bg-white p-5 text-center text-sm text-stone-600">
-        <p>{fa.sessions.addStudentFirst}</p>
-        <Link
-          href="/students"
-          className="mt-2 inline-block text-emerald-700 underline"
-        >
-          {fa.students.title}
+      <div className="mm-surface mm-empty">
+        <span className="mm-empty-icon"><Users size={26} aria-hidden="true" /></span>
+        <p className="mm-empty-title">{fa.sessions.addStudentFirst}</p>
+        <Link href="/students" className="mm-primary-button">
+          <Plus size={18} aria-hidden="true" />
+          {fa.students.addTitle}
         </Link>
       </div>
     );
   }
 
   return (
-    <div>
-      <button
-        type="button"
-        onClick={openAdd}
-        className="mb-4 w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white"
-      >
-        + {fa.calendar.addOnDay}
-      </button>
+    <section className="mm-session-section">
+      <div className="mm-session-toolbar">
+        <h2 className="mm-section-title">{title ?? fa.sessions.dailyTitle}</h2>
+        <button type="button" onClick={openAdd} className="mm-primary-button">
+          <Plus size={18} aria-hidden="true" />
+          {fa.calendar.addOnDay}
+        </button>
+      </div>
 
       {sessions.length === 0 ? (
-        <p className="mt-8 text-center text-sm text-gray-500">
-          {fa.sessions.noOnDay}
-        </p>
+        <div className="mm-surface mm-empty">
+          <span className="mm-empty-icon"><CalendarDays size={27} strokeWidth={1.6} aria-hidden="true" /></span>
+          <p className="mm-empty-title">{fa.sessions.noOnDay}</p>
+        </div>
       ) : (
-        sessions.map((s) => {
+        <div className="mm-session-grid">
+          {sessions.map((s) => {
           const start = new Date(s.starts_at);
           const end = addMinutes(start, s.duration_minutes);
           const st = STATUS_STYLE[s.status] ?? STATUS_STYLE.scheduled;
@@ -217,51 +221,46 @@ export default function DaySessions({
           return (
             <div
               key={s.id}
-              className="mb-3 rounded-2xl border bg-white p-4 shadow-sm"
+              className="mm-surface mm-session-card"
             >
-              <div className="flex items-center gap-2">
-                <span className="font-bold" dir="ltr">
-                  {formatTime(start)}
-                </span>
-                <p className="font-bold">{s.full_name}</p>
-                <span className="flex-1" />
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-xs ${st.cls}`}
-                >
-                  {st.label}
-                </span>
+              <div className="mm-session-head">
+                <span className="mm-avatar" aria-hidden="true">{s.full_name.trim().charAt(0) || "م"}</span>
+                <div className="flex-1 min-w-0">
+                  <Link href={`/students/${s.student_id}`} className="mm-session-name hover:underline">{s.full_name}</Link>
+                  <p className="mt-1 text-xs text-mm-muted">{locationLabel(s.location)}</p>
+                </div>
+                <span className="mm-session-time" dir="ltr">{formatTime(start)}</span>
+                <span className={`rounded-full px-3 py-1 text-xs ${st.cls}`}>{st.label}</span>
               </div>
 
-              <p className="mt-1 text-xs text-gray-500">
-                {[
+              <p className="mm-session-details">
+                <Clock size={15} aria-hidden="true" />
+                <span>{[
                   `${formatTime(start)} تا ${formatTime(end)}`,
-                  locationLabel(s.location),
                   s.topics_covered,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+                ].filter(Boolean).join(" · ")}</span>
               </p>
 
               {s.status === "scheduled" && (
-                <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
+                <div className="mm-session-actions flex flex-wrap items-center gap-2 text-sm">
                   <button
                     type="button"
                     onClick={() => setStatus(s.id, "done")}
-                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-white"
+                    className="mm-primary-button"
                   >
                     {fa.dashboard.markDone}
                   </button>
                   <button
                     type="button"
                     onClick={() => setStatus(s.id, "no_show")}
-                    className="rounded-lg border border-amber-500 px-3 py-1.5 text-amber-700"
+                    className="mm-secondary-button mm-warning-button"
                   >
                     {fa.sessions.markNoShow}
                   </button>
                   <button
                     type="button"
                     onClick={() => setStatus(s.id, "canceled")}
-                    className="rounded-lg border px-3 py-1.5 text-gray-600"
+                    className="mm-secondary-button"
                   >
                     {fa.sessions.cancelSession}
                   </button>
@@ -283,7 +282,7 @@ export default function DaySessions({
               )}
 
               {s.status !== "scheduled" && (
-                <div className="mt-3 flex items-center gap-3 text-xs">
+                <div className="mm-session-actions flex flex-wrap items-center gap-3 text-sm">
                   <button
                     type="button"
                     onClick={() => setStatus(s.id, "scheduled")}
@@ -304,14 +303,15 @@ export default function DaySessions({
               )}
             </div>
           );
-        })
+          })}
+        </div>
       )}
 
       {modal.open && (
         <div className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center sm:items-center">
           <div className="absolute inset-0 bg-black/40" onClick={close} />
 
-          <div className="animate-slide-up relative z-10 w-full max-w-md rounded-t-2xl bg-white p-5 pb-8 shadow-xl sm:rounded-2xl sm:pb-5">
+          <div className="mm-modal-panel animate-slide-up relative z-10 w-full max-w-md rounded-t-2xl bg-white p-5 pb-8 shadow-xl sm:rounded-2xl sm:pb-5">
             <h2 className="mb-4 font-bold">
               {modal.edit ? fa.edit : fa.sessions.new}
             </h2>
@@ -448,6 +448,6 @@ export default function DaySessions({
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

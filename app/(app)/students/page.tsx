@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Users } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth-helpers";
 import { query } from "@/lib/db";
 import { fa } from "@/lib/fa";
@@ -22,27 +23,29 @@ export default async function StudentsPage() {
   const activeCount = students.filter((s) => s.is_active).length;
 
   return (
-    <div className="mx-auto max-w-md space-y-4 p-4 pb-24">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">{fa.students.title}</h1>
-        <span className="text-xs text-stone-500">
-          {activeCount.toLocaleString("fa-IR")} فعال
-        </span>
-      </div>
-
-      <StudentForm mode="create" />
-
-      {students.length === 0 ? (
-        <div className="rounded-2xl border bg-white p-6 text-center text-sm text-stone-500">
-          {fa.students.empty}
-        </div>
-      ) : (
+    <div className="mm-page">
+      <header className="mm-page-heading">
         <div>
-          {students.map((s) => (
-            <StudentCard key={s.id} student={s} />
-          ))}
+          <h1>{fa.students.title}</h1>
+          <p>{activeCount.toLocaleString("fa-IR")} {fa.dashboard.activeStudents}</p>
         </div>
-      )}
+      </header>
+
+      <div className="mm-students-layout">
+        <StudentForm mode="create" />
+        {students.length === 0 ? (
+          <div className="mm-surface mm-empty">
+            <span className="mm-empty-icon"><Users size={26} aria-hidden="true" /></span>
+            <p className="mm-empty-title">{fa.students.empty}</p>
+          </div>
+        ) : (
+          <div className="mm-student-grid">
+            {students.map((s) => (
+              <StudentCard key={s.id} student={s} />
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

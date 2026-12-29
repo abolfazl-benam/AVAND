@@ -67,40 +67,41 @@ export default function StudentCard({ student: s }: { student: StudentListRow })
   }
 
   return (
-    <div className="mb-3">
+    <div className="min-w-0">
       <Swipeable onEdit={() => setEditOpen(true)} onDelete={handleDelete}>
         <div
-          className={`rounded-2xl border bg-white p-4 shadow-sm ${
+          className={`mm-surface mm-student-card ${
             !s.is_active ? "opacity-60" : ""
           }`}
         >
-          <div className="flex items-start justify-between gap-2">
-            <div>
+          <div className="flex items-start justify-between gap-3 flex-wrap">
+            <span className="mm-avatar" aria-hidden="true">{s.full_name.trim().charAt(0) || "م"}</span>
+            <div className="mm-student-info">
               <Link
                 href={`/students/${s.id}`}
-                className="font-bold hover:underline"
+                className="mm-student-name"
               >
                 {s.full_name}
               </Link>
-              <div className="text-xs text-stone-500">
+              <div className="text-sm text-mm-muted mt-1">
                 {[s.grade, s.subject].filter(Boolean).join(" • ") ||
                   "بدون پایه/درس"}
               </div>
               {s.parent_phone && (
-                <div className="mt-0.5 text-xs text-stone-400" dir="ltr">
+                <div className="mt-1 text-xs text-mm-muted text-right" dir="ltr">
                   {s.parent_phone}
                 </div>
               )}
             </div>
             <span
-              className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] ${balanceClass}`}
+              className={`shrink-0 rounded-full px-3 py-1 text-xs ${balanceClass}`}
             >
               {balanceLabel}
             </span>
           </div>
 
           {rate > 0 && (
-            <div className="mt-2 text-xs text-stone-500">
+            <div className="mt-4 text-sm text-mm-muted">
               شهریه هر جلسه: {toFaDigits(rate.toLocaleString("fa-IR"))} تومان
             </div>
           )}
@@ -108,11 +109,11 @@ export default function StudentCard({ student: s }: { student: StudentListRow })
             <div className="mt-1 text-xs text-stone-600">{s.notes}</div>
           )}
 
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className="mm-session-actions flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setEditOpen(true)}
-              className="rounded-lg border px-2 py-1 text-xs text-stone-600"
+              className="mm-secondary-button"
             >
               {fa.edit}
             </button>
@@ -120,7 +121,7 @@ export default function StudentCard({ student: s }: { student: StudentListRow })
             <button
               type="button"
               onClick={handleToggleActive}
-              className="rounded-lg border px-2 py-1 text-xs text-stone-600"
+              className="mm-secondary-button"
             >
               {s.is_active ? fa.students.inactive : fa.students.active}
             </button>
@@ -128,7 +129,7 @@ export default function StudentCard({ student: s }: { student: StudentListRow })
             <button
               type="button"
               onClick={handleDelete}
-              className="rounded-lg border border-red-200 px-2 py-1 text-xs text-red-600"
+              className="mm-secondary-button mm-danger-button"
             >
               {fa.delete}
             </button>

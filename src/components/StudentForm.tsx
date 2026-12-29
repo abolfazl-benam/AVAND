@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Plus } from "lucide-react";
 import { createStudentAction, updateStudentAction } from "@/actions/students";
 import { fa } from "@/lib/fa";
 
@@ -26,7 +27,7 @@ export default function StudentForm({
   onOpenChange?: (open: boolean) => void;
 }) {
   const isControlled = controlledOpen !== undefined;
-  const [internalOpen, setInternalOpen] = useState(mode === "create");
+  const [internalOpen, setInternalOpen] = useState(false);
   const open = isControlled ? controlledOpen : internalOpen;
 
   function setOpen(next: boolean) {
@@ -137,9 +138,10 @@ export default function StudentForm({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-lg border px-2 py-1 text-xs text-stone-600"
+        className={mode === "create" ? "mm-primary-button w-fit" : "mm-secondary-button"}
       >
-        {fa.edit}
+        {mode === "create" && <Plus size={18} aria-hidden="true" />}
+        {mode === "create" ? fa.students.addTitle : fa.edit}
       </button>
     );
   }
@@ -148,26 +150,26 @@ export default function StudentForm({
     <div
       className={
         mode === "create"
-          ? "animate-fade-in rounded-2xl border bg-white p-4 shadow-sm"
-          : "animate-fade-in w-full rounded-xl border bg-stone-50 p-3"
+          ? "animate-fade-in mm-surface mm-form-card"
+          : "animate-fade-in mm-surface mm-form-card w-full"
       }
     >
       <div className="mb-2 flex items-center justify-between">
         <div className="text-sm font-bold">
           {mode === "create" ? fa.students.addTitle : fa.students.editTitle}
         </div>
-        {mode === "edit" && (
+        {(mode === "edit" || mode === "create") && (
           <button
             type="button"
-            onClick={() => setOpen(false)}
-            className="text-xs text-stone-500"
+            onClick={() => { setOpen(false); setError(null); setDone(false); }}
+            className="mm-secondary-button"
           >
             {fa.cancel}
           </button>
         )}
       </div>
 
-      <form onSubmit={onSubmit} onKeyDown={handleKeyDown} className="grid gap-2">
+      <form onSubmit={onSubmit} onKeyDown={handleKeyDown} className="grid gap-4">
         {mode === "edit" && student && (
           <input type="hidden" name="id" value={student.id} />
         )}
@@ -248,7 +250,7 @@ export default function StudentForm({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-teal-700 py-2 text-sm font-bold text-white disabled:opacity-50"
+          className="mm-primary-button"
         >
           {pending ? fa.loading : fa.save}
         </button>

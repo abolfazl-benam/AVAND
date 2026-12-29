@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth-helpers";
 import BottomNav from "@/components/BottomNav";
+import { fa } from "@/lib/fa";
 
 export default async function AppLayout({
   children,
@@ -13,20 +14,18 @@ export default async function AppLayout({
   }
 
   return (
-    <div className="flex min-h-svh flex-col bg-stone-50">
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b bg-white px-4 py-3 shadow-sm">
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-700 text-sm font-bold text-white">
-            م
+    <div className="mm-shell">
+      <BottomNav userName={user.full_name} />
+      <div className="mm-workspace">
+        <header className="mm-mobile-header">
+          <div className="mm-brand">
+            <span className="mm-logo" aria-hidden="true">م</span>
+            <span>{fa.appName}</span>
           </div>
-          <span className="font-bold">معلم‌یار</span>
-        </div>
-        <span className="text-xs text-stone-500">{user.full_name}</span>
-      </header>
-
-      <main className="flex-1 pb-20">{children}</main>
-
-      <BottomNav />
+          <span className="mm-mobile-user">{user.full_name}</span>
+        </header>
+        <main className="mm-main">{children}</main>
+      </div>
     </div>
   );
 }

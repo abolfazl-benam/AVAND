@@ -16,6 +16,8 @@ export const fa = {
   back: "بازگشت",
   // ناوبری
   nav: {
+    mainLabel: "ناوبری اصلی",
+    account: "حساب کاربری",
     dashboard: "خانه",
     calendar: "تقویم",
     students: "دانش‌آموزان",
@@ -32,6 +34,7 @@ export const fa = {
   // داشبورد
   dashboard: {
     title: "داشبورد",
+    greeting: "سلام، {name}",
     todaysSessions: "جلسه‌های امروز",
     thisWeek: "برنامه این هفته",
     debtWarning: "خانواده‌هایی که شهریه بدهی دارند",
@@ -91,6 +94,7 @@ export const fa = {
   // جلسات
   sessions: {
     new: "جلسه جدید",
+    dailyTitle: "جلسات روز",
     student: "دانش‌آموز",
     startTime: "ساعت شروع",
     duration: "مدت (دقیقه)",

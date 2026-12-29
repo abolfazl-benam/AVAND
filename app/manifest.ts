@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "مدیریت برنامه کلاس‌ها، شهریه و یادآوری‌ها",
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#059669",
+    background_color: "#F1F6F5",
+    theme_color: "#197C78",
     dir: "rtl",
     lang: "fa",
     icons: [
