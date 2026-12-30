@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, CalendarDays, Users, Wallet, Settings, GraduationCap } from "lucide-react";
 import { fa } from "@/lib/fa";
+import BrandMark from "@/components/BrandMark";
 import AccountMenu from "@/components/AccountMenu";
 
 const TABS = [
@@ -26,7 +27,7 @@ export default function BottomNav({ userName }: { userName: string }) {
     <>
       <aside className="mm-sidebar">
         <Link href="/" className="mm-brand mm-sidebar-brand">
-          <span className="mm-logo" aria-hidden="true">م</span>
+          <BrandMark />
           <span>{fa.appName}</span>
         </Link>
         <nav className="mm-desktop-nav" aria-label={fa.nav.mainLabel}>

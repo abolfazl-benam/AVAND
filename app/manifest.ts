@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
+import { fa } from "@/lib/fa";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "معلم‌یار — دستیار معلم خصوصی",
-    short_name: "معلم‌یار",
-    description: "مدیریت برنامه کلاس‌ها، شهریه و یادآوری‌ها",
+    name: `${fa.appName} — ${fa.brandDescriptor}`,
+    short_name: fa.appName,
+    description: fa.appDescription,
     start_url: "/",
     display: "standalone",
     background_color: "#F1F6F5",

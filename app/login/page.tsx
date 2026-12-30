@@ -1,6 +1,7 @@
 import LoginForm from "@/components/LoginForm";
 import { CalendarDays, Users, Wallet } from "lucide-react";
 import { fa } from "@/lib/fa";
+import BrandMark from "@/components/BrandMark";
 
 export const metadata = { title: fa.login.title };
 
@@ -15,11 +16,12 @@ export default function LoginPage() {
       <div className="mm-auth-shell">
         <section className="mm-auth-brand">
           <div className="mm-brand">
-            <span className="mm-logo" aria-hidden="true">م</span>
+            <BrandMark />
             <span>{fa.appName}</span>
           </div>
           <div className="mm-auth-intro">
-            <h1>{fa.login.welcome}</h1>
+            <h1>{fa.brandTagline}</h1>
+            <p className="mm-auth-tagline">{fa.brandDescriptor}</p>
             <ul>
               {benefits.map(({ Icon, text }) => (
                 <li key={text}><Icon size={22} aria-hidden="true" /><span>{text}</span></li>

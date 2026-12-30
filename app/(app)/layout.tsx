@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth-helpers";
 import BottomNav from "@/components/BottomNav";
 import { fa } from "@/lib/fa";
+import BrandMark from "@/components/BrandMark";
 
 export default async function AppLayout({
   children,
@@ -19,7 +20,7 @@ export default async function AppLayout({
       <div className="mm-workspace">
         <header className="mm-mobile-header">
           <div className="mm-brand">
-            <span className="mm-logo" aria-hidden="true">م</span>
+            <BrandMark />
             <span>{fa.appName}</span>
           </div>
           <span className="mm-mobile-user">{user.full_name}</span>

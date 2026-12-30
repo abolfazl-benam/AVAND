@@ -16,7 +16,7 @@ const vazir = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "معلم‌یار",
+  title: fa.appName,
   description: fa.appDescription,
 };
 
