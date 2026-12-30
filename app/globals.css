@@ -470,3 +470,9 @@ body {
   .mm-class-summary { grid-template-columns: 1fr 1fr; }
   .mm-class-summary > div:last-child { grid-column: span 2; }
 }
+@media (min-width: 900px) {
+  .mm-auth-intro h1 {
+    font-size: 1.45rem;
+    white-space: nowrap;
+  }
+}
