@@ -6,6 +6,7 @@ import { query } from "@/lib/db";
 
 import { parseMoney } from "@/lib/money";
 import { fa } from "@/lib/fa";
+import { parseStudyField } from "@/lib/grades";
 
 function parseRate(raw: FormDataEntryValue | null): number | null | "invalid" {
   const text = String(raw ?? "").trim();
@@ -24,6 +25,9 @@ export async function createStudentAction(
 
   const rate = parseRate(formData.get("session_rate"));
   if (rate === "invalid") return { error: fa.finance.invalidRate };
+  const grade = String(formData.get("grade") || "").trim();
+  const field = parseStudyField(String(formData.get("study_field") || ""), grade);
+  if (field === "invalid") return { error: fa.students.invalidStudyField };
 
   const allowed = await query<{ allowed: boolean }>(
     `select public.can_add_student($1) as allowed`,
@@ -35,12 +39,13 @@ export async function createStudentAction(
 
   await query(
     `insert into public.students
-      (teacher_id, full_name, grade, subject, parent_phone, session_rate, notes)
-     values ($1, $2, $3, $4, $5, $6, $7)`,
+      (teacher_id, full_name, grade, study_field, subject, parent_phone, session_rate, notes)
+     values ($1, $2, $3, $4, $5, $6, $7, $8)`,
     [
       user.id,
       fullName,
-      String(formData.get("grade") || "").trim() || null,
+      grade || null,
+      field,
       String(formData.get("subject") || "").trim() || null,
       String(formData.get("parent_phone") || "").trim() || null,
       rate,
@@ -64,15 +69,19 @@ export async function updateStudentAction(
 
   const rate = parseRate(formData.get("session_rate"));
   if (rate === "invalid") return { error: fa.finance.invalidRate };
+  const grade = String(formData.get("grade") || "").trim();
+  const field = parseStudyField(String(formData.get("study_field") || ""), grade);
+  if (field === "invalid") return { error: fa.students.invalidStudyField };
 
   const rows = await query<{ id: string }>(
     `update public.students
-     set full_name=$1, grade=$2, subject=$3, parent_phone=$4, session_rate=$5, notes=$6
-     where id=$7 and teacher_id=$8
+     set full_name=$1, grade=$2, study_field=$3, subject=$4, parent_phone=$5, session_rate=$6, notes=$7
+     where id=$8 and teacher_id=$9
      returning id`,
     [
       fullName,
-      String(formData.get("grade") || "").trim() || null,
+      grade || null,
+      field,
       String(formData.get("subject") || "").trim() || null,
       String(formData.get("parent_phone") || "").trim() || null,
       rate,

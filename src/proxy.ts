@@ -3,6 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 export async function proxy(request: NextRequest) {
   const hasSession = Boolean(request.cookies.get("moallem_session")?.value);
   const path = request.nextUrl.pathname;
+  if (path === "/api/cron/remind") {
+  return NextResponse.next();
+}
   const isLogin = path.startsWith("/login");
 
   if (!hasSession && !isLogin) {

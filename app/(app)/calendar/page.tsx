@@ -4,24 +4,15 @@ import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { query } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth-helpers";
 import { fa } from "@/lib/fa";
-import DaySessions, { type SessionRow } from "@/components/DaySessions";
+import DaySessions from "@/components/DaySessions";
+import { SESSION_COLUMNS, SESSION_JOINS, serializeSession, type RawSessionRow } from "@/lib/session-rows";
+import { activeClassOptions } from "@/lib/classes";
 import {
   startOfJalaliWeek, startOfJalaliMonth, shiftJalaliMonth, jalaliMonthLength,
   addDays, isoDate, parseIsoDate, sameDay, toJalali, toFaDigits, validIsoDate,
   formatJalaliMonth, formatJalaliWeekday, formatJalaliDate, WEEKDAYS,
   tehranIsoDate, tehranDateTime,
 } from "@/lib/date";
-
-interface RawSessionRow {
-  id: string;
-  student_id: string;
-  starts_at: string | Date;
-  duration_minutes: number;
-  location: string | null;
-  status: string;
-  topics_covered: string | null;
-  full_name: string;
-}
 
 export default async function CalendarPage({
   searchParams,
@@ -48,12 +39,10 @@ export default async function CalendarPage({
   const leading = view === "week" ? 0 : (periodStart.getDay() + 1) % 7;
   const totalCells = Math.ceil((leading + count) / 7) * 7;
 
-  const [rows, students] = await Promise.all([
+  const [rows, students, classes] = await Promise.all([
     query<RawSessionRow>(
-      `select s.id, s.student_id, s.starts_at, s.duration_minutes, s.location,
-              s.status, s.topics_covered, st.full_name
-       from public.sessions s
-       join public.students st on st.id = s.student_id
+      `select ${SESSION_COLUMNS}
+       ${SESSION_JOINS}
        where s.teacher_id = $1 and s.starts_at >= $2 and s.starts_at < $3
        order by s.starts_at`,
       [user.id, tehranDateTime(from), tehranDateTime(until)]
@@ -62,19 +51,25 @@ export default async function CalendarPage({
       `select id, full_name from public.students
        where teacher_id = $1 and is_active order by full_name`, [user.id]
     ),
+    activeClassOptions(user.id),
   ]);
 
-  const dates = rows.map((r) => ({ ...r, day: tehranIsoDate(new Date(r.starts_at)) }));
-  const counts = new Map<string, number>();
-  for (const r of dates) {
-    if (r.status !== "canceled") counts.set(r.day, (counts.get(r.day) ?? 0) + 1);
+const dates = rows.map((row) => ({
+  row,
+  day: tehranIsoDate(new Date(row.starts_at)),
+}));
+
+const counts = new Map<string, number>();
+
+for (const { row, day } of dates) {
+  if (row.status !== "canceled") {
+    counts.set(day, (counts.get(day) ?? 0) + 1);
   }
-  const sessions: SessionRow[] = dates.filter(r => r.day === selectedIso)
-    .map(r => ({
-      id: r.id, student_id: r.student_id, full_name: r.full_name,
-      starts_at: new Date(r.starts_at).toISOString(), duration_minutes: r.duration_minutes,
-      location: r.location, status: r.status, topics_covered: r.topics_covered,
-    }));
+}
+
+const sessions = dates
+  .filter(({ day }) => day === selectedIso)
+  .map(({ row }) => serializeSession(row));
 
   const prev = view === "week" ? addDays(periodStart, -7) : shiftJalaliMonth(periodStart, -1);
   const next = view === "week" ? periodEnd : shiftJalaliMonth(periodStart, 1);
@@ -83,14 +78,15 @@ export default async function CalendarPage({
     : `${formatJalaliDate(periodStart)} تا ${formatJalaliDate(addDays(periodEnd, -1))}`;
 
   return (
-    <div className="mm-page">
+    <div className="mm-page mm-calendar-page">
       <header className="mm-page-heading">
-        <div><h1>{fa.calendar.title}</h1><p>{formatJalaliWeekday(today)}</p></div>
+        <div><h1>{fa.calendar.title}</h1><p>{fa.calendar.today}، {formatJalaliWeekday(today)}</p></div>
         <div className="mm-calendar-switch">
           <Link className={view === "month" ? "is-active" : ""} href={`/calendar?view=month&day=${selectedIso}`}>{fa.calendar.month}</Link>
           <Link className={view === "week" ? "is-active" : ""} href={`/calendar?view=week&day=${selectedIso}`}>{fa.calendar.week}</Link>
         </div>
       </header>
+      <div className={`mm-calendar-layout mm-calendar-layout-${view}`}>
       <section className="mm-surface mm-calendar">
         <div className="mm-calendar-toolbar">
           <div className="flex items-center gap-2 min-w-0">
@@ -131,8 +127,11 @@ export default async function CalendarPage({
           <span><i className="mm-legend-today" />{fa.calendar.today}</span>
         </div>
       </section>
-      <DaySessions date={selectedIso} sessions={sessions} students={students}
-        title={fa.calendar.selectedDay.replace("{date}", formatJalaliWeekday(selected))} />
+      <div className="mm-surface mm-agenda-panel">
+        <DaySessions date={selectedIso} sessions={sessions} students={students} classes={classes}
+          title={fa.calendar.selectedDay.replace("{date}", formatJalaliWeekday(selected))} />
+      </div>
+      </div>
     </div>
   );
 }

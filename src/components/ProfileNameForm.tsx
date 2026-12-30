@@ -50,7 +50,7 @@ export default function ProfileNameForm({
           required
           minLength={2}
           maxLength={80}
-          className="w-full rounded-xl border bg-white px-3 py-2 text-sm"
+          className="mm-input"
         />
       </label>
 

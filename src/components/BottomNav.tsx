@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, CalendarDays, Users, Wallet, Settings } from "lucide-react";
+import { Home, CalendarDays, Users, Wallet, Settings, GraduationCap } from "lucide-react";
 import { fa } from "@/lib/fa";
 import AccountMenu from "@/components/AccountMenu";
 
@@ -10,6 +10,7 @@ const TABS = [
   { href: "/", label: fa.nav.dashboard, desktopLabel: fa.dashboard.title, Icon: Home },
   { href: "/calendar", label: fa.nav.calendar, desktopLabel: fa.nav.calendar, Icon: CalendarDays },
   { href: "/students", label: fa.nav.students, desktopLabel: fa.nav.students, Icon: Users },
+  { href: "/classes", label: fa.nav.classes, desktopLabel: fa.nav.classes, Icon: GraduationCap },
   { href: "/finance", label: fa.nav.finance, desktopLabel: fa.nav.finance, Icon: Wallet },
   { href: "/settings", label: fa.nav.settings, desktopLabel: fa.nav.settings, Icon: Settings },
 ] as const;

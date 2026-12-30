@@ -2,6 +2,7 @@
 import { useToast } from "@/components/ui/Toast";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { useState } from "react";
+import { Bell } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { fa } from "@/lib/fa";
 import { toFaDigits } from "@/lib/date";
@@ -56,18 +57,18 @@ export default function TelegramConnect({
   }
 
   return (
-    <div className="rounded-2xl border bg-white p-4 shadow-sm">
-      <h2 className="mb-2 text-sm font-bold">{fa.reminder.enabled}</h2>
+    <div className="mm-surface mm-settings-card">
+      <div className="mm-settings-title"><span><Bell size={21} aria-hidden="true" /></span><h2>{fa.reminder.enabled}</h2></div>
 
       {connected ? (
         <>
           <p className="text-xs text-emerald-700">{fa.reminder.connected}</p>
-          <div className="mt-3 flex gap-3 text-xs">
+          <div className="mt-4 flex flex-wrap gap-3 text-sm">
             <button
               type="button"
               onClick={test}
               disabled={busy}
-              className="rounded-xl bg-emerald-600 px-3 py-2 text-white disabled:opacity-50"
+              className="mm-primary-button"
             >
               {fa.reminder.sendTest}
             </button>
@@ -75,12 +76,12 @@ export default function TelegramConnect({
               type="button"
               onClick={disconnect}
               disabled={busy}
-              className="rounded-xl border px-3 py-2 text-red-600 disabled:opacity-50"
+              className="mm-secondary-button mm-danger-button disabled:opacity-50"
             >
               {fa.reminder.disconnect}
             </button>
           </div>
-          {msg && <p className="mt-2 text-xs text-gray-600">{msg}</p>}
+          {msg && <p className="mt-3 text-sm text-mm-muted" role="status">{msg}</p>}
         </>
       ) : code ? (
         <>

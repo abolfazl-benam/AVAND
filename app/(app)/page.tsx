@@ -4,19 +4,11 @@ import { CalendarDays, Users, Wallet, Clock, ChevronLeft } from "lucide-react";
 import { query } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth-helpers";
 import { fa } from "@/lib/fa";
-import DaySessions, { type SessionRow } from "@/components/DaySessions";
+import DaySessions from "@/components/DaySessions";
+import { SESSION_COLUMNS, SESSION_JOINS, serializeSession, type RawSessionRow } from "@/lib/session-rows";
+import { activeClassOptions, listClasses } from "@/lib/classes";
+import DashboardClasses from "@/components/DashboardClasses";
 import { startOfJalaliMonth, shiftJalaliMonth, isoDate, toFaDigits, formatJalaliWeekday, formatTimeTehran, formatToman, formatJalaliMonth, tehranIsoDate, tehranDateTime, parseIsoDate, addDays } from "@/lib/date";
-
-interface RawTodaySession {
-  id: string;
-  student_id: string;
-  starts_at: string | Date;
-  duration_minutes: number;
-  location: string | null;
-  status: string;
-  topics_covered: string | null;
-  full_name: string;
-}
 
 interface StatsRow {
   active_count: number;
@@ -37,11 +29,9 @@ export default async function DashboardPage() {
   const monthStart = startOfJalaliMonth(today);
   const monthNext = shiftJalaliMonth(monthStart, 1);
 
-  const todaySessions = await query<RawTodaySession>(
-    `select s.id, s.student_id, s.starts_at, s.duration_minutes, s.location,
-            s.status, s.topics_covered, st.full_name
-     from public.sessions s
-     join public.students st on st.id = s.student_id
+  const todaySessions = await query<RawSessionRow>(
+    `select ${SESSION_COLUMNS}
+     ${SESSION_JOINS}
      where s.teacher_id = $1
        and s.starts_at >= $2
        and s.starts_at < $3
@@ -61,17 +51,15 @@ export default async function DashboardPage() {
     query<StatsRow>(
       `select
         (select count(*) from public.students where teacher_id = $1 and is_active)::int as active_count,
-        (select count(*) from public.students s where s.teacher_id = $1 and s.is_active
-           and public.student_balance(s.id) < 0)::int as debtors_count,
+        (select count(*) from public.student_finance_summary f where f.teacher_id=$1 and f.debt_sessions>0)::int as debtors_count,
         (select coalesce(sum(amount), 0) from public.payments
            where teacher_id = $1 and paid_at >= $2 and paid_at < $3) as received,
-        (select coalesce(sum(greatest(0, -public.student_balance(s.id)) * coalesce(s.session_rate, 0)), 0)
-           from public.students s where s.teacher_id = $1 and s.is_active) as debt`,
+        (select coalesce(sum(f.debt_amount),0) from public.student_finance_summary f where f.teacher_id=$1) as debt`,
       [user.id, isoDate(monthStart), isoDate(monthNext)]
     ),
-    query<{ starts_at: string | Date; full_name: string; student_id: string }>(
-      `select s.starts_at, st.full_name, st.id as student_id from public.sessions s
-       join public.students st on st.id = s.student_id
+    query<{ starts_at: string | Date; full_name: string; student_id: string | null; class_id: string | null }>(
+      `select s.starts_at, coalesce(c.name,st.full_name) as full_name,s.student_id,s.class_id
+       ${SESSION_JOINS}
        where s.teacher_id = $1 and s.status = 'scheduled' and s.starts_at >= $2
        order by s.starts_at limit 1`, [user.id, now]
     ),
@@ -80,19 +68,11 @@ export default async function DashboardPage() {
   const next = upcoming[0];
   const nextDate = next ? new Date(next.starts_at) : null;
 
-  const sessionsForClient: SessionRow[] = todaySessions.map((r) => ({
-    id: r.id,
-    student_id: r.student_id,
-    full_name: r.full_name,
-    starts_at: new Date(r.starts_at).toISOString(),
-    duration_minutes: r.duration_minutes,
-    location: r.location,
-    status: r.status,
-    topics_covered: r.topics_covered,
-  }));
+  const sessionsForClient = todaySessions.map(serializeSession);
+  const [classOptions, classes] = await Promise.all([activeClassOptions(user.id),listClasses(user.id,3)]);
 
   return (
-    <div className="mm-page">
+    <div className="mm-page mm-dashboard">
       <header className="mm-page-heading">
         <div>
           <p>{fa.dashboard.title}</p>
@@ -111,13 +91,18 @@ export default async function DashboardPage() {
       </div>
 
       <div className="mm-dashboard-body">
-        <DaySessions date={todayIso} sessions={sessionsForClient} students={activeStudents} title={fa.dashboard.todaysSessions} />
+        <div className="mm-dashboard-main">
+          <div className="mm-surface mm-agenda-panel">
+            <DaySessions date={todayIso} sessions={sessionsForClient} students={activeStudents} classes={classOptions} title={fa.dashboard.todaysSessions} />
+          </div>
+          <DashboardClasses classes={classes} />
+        </div>
         <aside className="mm-dashboard-summary">
           <section className="mm-next-card">
             <h2><Clock size={19} aria-hidden="true" />{fa.dashboard.upcoming}</h2>
             {next && nextDate ? (
               <>
-                <Link href={`/students/${next.student_id}`} className="mm-next-name">{next.full_name}</Link>
+                <Link href={next.class_id ? `/classes/${next.class_id}` : `/students/${next.student_id}`} className="mm-next-name">{next.full_name}</Link>
                 <p>{formatJalaliWeekday(parseIsoDate(tehranIsoDate(nextDate)))} · {formatTimeTehran(nextDate)}</p>
               </>
             ) : <p>{fa.dashboard.noUpcoming}</p>}
@@ -128,8 +113,10 @@ export default async function DashboardPage() {
           <section className="mm-finance-summary mm-surface">
             <h2><Wallet size={19} aria-hidden="true" />{fa.dashboard.financeSummary}</h2>
             <p className="text-xs text-mm-muted">{formatJalaliMonth(today)}</p>
-            <div className="mm-finance-line"><span>{fa.finance.receivedThisMonth}</span><strong>{formatToman(Number(stats.received))}</strong></div>
-            <div className="mm-finance-line"><span>{fa.finance.totalDebt}</span><strong className={Number(stats.debt) > 0 ? "text-red-700" : ""}>{formatToman(Number(stats.debt))}</strong></div>
+            <div className="mm-dashboard-money">
+              <div><span>{fa.finance.receivedThisMonth}</span><strong>{formatToman(Number(stats.received))}</strong></div>
+              <div><span>{fa.finance.totalDebt}</span><strong className={Number(stats.debt) > 0 ? "text-red-700" : ""}>{formatToman(Number(stats.debt))}</strong></div>
+            </div>
             <Link className="mm-profile-link" href="/finance">{fa.dashboard.viewFinance}<ChevronLeft size={16} aria-hidden="true" /></Link>
           </section>
         </aside>
@@ -155,8 +142,10 @@ function Stat({
   return (
     <Link href={href} className={`mm-stat mm-stat-${icon} ${warn ? "is-warning" : ""}`}>
       <span className="mm-stat-icon"><Icon size={21} strokeWidth={1.8} aria-hidden="true" /></span>
-      <span className="mm-stat-value">{toFaDigits(num)}</span>
-      <span className="mm-stat-label">{label}</span>
+      <div className="mm-stat-copy">
+        <span className="mm-stat-label">{label}</span>
+        <span className="mm-stat-value">{toFaDigits(num)}</span>
+      </div>
     </Link>
   );
 }

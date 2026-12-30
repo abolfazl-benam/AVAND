@@ -13,6 +13,7 @@ interface StudentInitial {
   id: string;
   full_name: string;
   grade: string;
+  study_field?: string;
   subject: string;
   parent_phone: string;
   session_rate: string;
@@ -197,7 +198,7 @@ export default function StudentForm({
           />
         </label>
 
-        <GradeFields initial={student?.grade} />
+        <GradeFields initial={student?.grade} initialField={student?.study_field} />
         <label className="grid gap-1 text-xs">
           {fa.students.subject}
           <input name="subject" defaultValue={student?.subject || ""} className="mm-input" />

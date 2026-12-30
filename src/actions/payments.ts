@@ -5,6 +5,7 @@ import { pool } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth-helpers";
 import { toEnDigits, validIsoDate } from "@/lib/date";
 import { parseMoney } from "@/lib/money";
+import { validGroupPayment } from "@/lib/group-rules";
 
 type Res = { ok: true } | { ok: false; error: string };
 
@@ -17,6 +18,7 @@ function parseCovers(raw: string | null): number | null {
 
 export async function createPaymentAction(input: {
   studentId: string;
+  classId?: string;
   amount: string;
   paidAt: string; // YYYY-MM-DD
   coversSessions: string;
@@ -44,11 +46,22 @@ export async function createPaymentAction(input: {
     [input.studentId, user.id]
   );
   if (!owned.rowCount) return { ok: false, error: "student_not_found" };
+  if (input.classId) {
+    const account = await pool.query(
+      `select session_rate from public.student_class_accounts
+       where teacher_id=$1 and student_id=$2 and class_id=$3`,
+      [user.id,input.studentId,input.classId]
+    );
+    if (!account.rowCount) return {ok:false,error:"invalid_account"};
+    if (!validGroupPayment(Number(account.rows[0].session_rate),covers,amount)) {
+      return {ok:false,error:"group_amount_mismatch"};
+    }
+  }
 
   await pool.query(
     `insert into public.payments
-       (teacher_id, student_id, amount, paid_at, covers_sessions, method, note)
-     values ($1, $2, $3, $4, $5, $6, $7)`,
+       (teacher_id, student_id, amount, paid_at, covers_sessions, method, note, class_id)
+     values ($1, $2, $3, $4, $5, $6, $7, $8)`,
     [
       user.id,
       input.studentId,
@@ -57,6 +70,7 @@ export async function createPaymentAction(input: {
       covers,
       method,
       input.note?.trim() || null,
+      input.classId || null,
     ]
   );
 

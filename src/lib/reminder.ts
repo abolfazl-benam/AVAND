@@ -12,10 +12,11 @@ export async function sendTomorrowReminders(
 
   const { start, end } = tehranDayBounds(1);
   const { rows } = await pool.query(
-    `select s.id, s.starts_at, p.telegram_chat_id, st.full_name
+    `select s.id, s.starts_at, p.telegram_chat_id, coalesce(c.name,st.full_name) as full_name
      from public.sessions s
      join public.profiles p  on p.id  = s.teacher_id
-     join public.students st on st.id = s.student_id
+     left join public.students st on st.id = s.student_id and st.teacher_id=s.teacher_id
+     left join public.classes c on c.id=s.class_id and c.teacher_id=s.teacher_id
      where s.starts_at >= $1 and s.starts_at < $2
        and s.status = 'scheduled'
        and s.reminded_at is null

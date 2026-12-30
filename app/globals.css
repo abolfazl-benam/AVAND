@@ -303,3 +303,169 @@ body {
   .mm-calendar-count { font-size: .55rem; }
   .mm-stat-students .mm-stat-label, .mm-stat-wallet .mm-stat-label { overflow-wrap: anywhere; }
 }
+
+/* Phase 3 — compact agenda, aligned desktop layout and consistent account pages. */
+.mm-dashboard .mm-kpis { margin-bottom: 22px; }
+.mm-stat-copy { display: flex; flex-direction: column; min-width: 0; gap: 5px; }
+.mm-dashboard .mm-stat { min-height: 0; justify-content: flex-start; }
+.mm-dashboard .mm-stat-label { line-height: 1.55; }
+.mm-dashboard .mm-stat-value { line-height: 1.15; }
+.mm-agenda-panel { padding: 18px; min-width: 0; }
+.mm-agenda-panel .mm-session-toolbar { padding-bottom: 14px; border-bottom: 1px solid var(--mm-border); }
+.mm-agenda-panel .mm-session-card { background: #F7FAF9; box-shadow: none; padding: 16px; }
+.mm-agenda-panel .mm-session-section { gap: 13px; }
+.mm-agenda-panel .mm-session-actions { margin-top: 10px; padding-top: 10px; }
+.mm-agenda-panel .mm-session-actions button { min-height: 36px; font-size: .75rem; padding: 7px 10px; }
+.mm-agenda-panel .mm-empty { box-shadow: none; border: 0; background: #F5F9F7; padding: 36px 15px; }
+.mm-agenda-panel > .mm-empty { min-height: 170px; }
+.mm-dashboard-money { display: grid; gap: 10px; }
+.mm-dashboard-money > div { background: #E8F2ED; border-radius: 12px; padding: 12px; }
+.mm-dashboard-money > div + div { background: #FFF1EA; }
+.mm-dashboard-money span { color: var(--mm-muted); font-size: .76rem; display: block; margin-bottom: 6px; }
+.mm-dashboard-money strong { display: block; color: var(--mm-primary-hover); font-size: clamp(.85rem, 1.8vw, 1.18rem); overflow-wrap: anywhere; }
+.mm-dashboard-money strong.text-red-700 { color: #A63F38; }
+.mm-calendar-layout { display: grid; gap: 18px; align-items: start; }
+.mm-calendar-layout .mm-calendar { min-width: 0; margin-bottom: 0; }
+.mm-calendar-page .mm-calendar-day { min-height: 48px; }
+.mm-calendar-layout .mm-agenda-panel .mm-session-toolbar { gap: 10px; }
+.mm-calendar-layout .mm-agenda-panel .mm-session-toolbar h2 { font-size: .95rem; }
+.mm-back-button { color: var(--mm-primary-hover); background: var(--mm-soft); border-color: #B5D5CF; margin-bottom: 18px; width: fit-content; }
+.mm-profile-card { padding: 20px; margin-bottom: 18px; }
+.mm-profile-heading { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-bottom: 18px; border-bottom: 1px solid var(--mm-border); }
+.mm-profile-avatar { width: 58px; height: 58px; font-size: 1.5rem; border-radius: 18px; }
+.mm-profile-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.mm-profile-fields > div { display: grid; grid-template-columns: 19px minmax(0, 1fr); align-items: center; gap: 5px 8px; padding: 12px; border-radius: 12px; background: var(--mm-control); min-width: 0; }
+.mm-profile-fields svg { color: var(--mm-primary); }
+.mm-profile-fields span { font-size: .75rem; color: var(--mm-muted); }
+.mm-profile-fields strong { grid-column: 2; font-size: .85rem; overflow-wrap: anywhere; }
+.mm-profile-notes { margin-top: 14px; padding: 12px; border-radius: 12px; background: #F1F6F4; }
+.mm-profile-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-bottom: 18px; }
+.mm-profile-metric { min-width: 0; padding: 16px; display: flex; align-items: flex-start; gap: 12px; }
+.mm-profile-metric svg { color: var(--mm-primary); flex-shrink: 0; }
+.mm-profile-metric p { font-size: .76rem; color: var(--mm-muted); }
+.mm-profile-metric strong { display: block; margin-top: 4px; font-size: clamp(.9rem, 2vw, 1.3rem); overflow-wrap: anywhere; }
+.mm-profile-metric > div { min-width: 0; }
+.mm-profile-actions { margin-bottom: 22px; }
+.mm-profile-history { display: grid; gap: 16px; align-items: start; }
+.mm-history-panel { padding: 17px; min-width: 0; }
+.mm-history-row { background: #F7FAF9; margin-bottom: 9px; overflow-wrap: anywhere; }
+.mm-history-row:last-child { margin-bottom: 0; }
+.mm-settings-grid { display: grid; gap: 18px; align-items: start; }
+.mm-settings-card { padding: 22px; min-width: 0; scroll-margin-top: 85px; }
+.mm-settings-title { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.mm-settings-title > span { display: grid; place-items: center; width: 43px; height: 43px; flex-shrink: 0; border-radius: 12px; background: var(--mm-soft); color: var(--mm-primary-hover); }
+.mm-settings-title h2 { font-size: 1.05rem; font-weight: 700; }
+.mm-settings-logout { margin-top: 24px; width: 100%; max-width: 280px; }
+.mm-auth-page { display: grid; place-items: center; min-height: 100svh; padding: 24px; }
+.mm-auth-shell { width: 100%; max-width: 960px; border: 1px solid var(--mm-border); border-radius: 26px; overflow: hidden; background: var(--mm-surface); display: grid; box-shadow: 0 18px 50px rgb(25 60 64 / .12); }
+.mm-auth-brand { background: var(--mm-sidebar); color: #EAF7F3; padding: 32px; display: flex; flex-direction: column; gap: 24px; }
+.mm-auth-brand .mm-logo { background: #DCEFEB; color: var(--mm-sidebar); }
+.mm-auth-intro h1 { font-size: clamp(1.25rem, 3vw, 2rem); font-weight: 700; line-height: 1.6; }
+.mm-auth-intro ul { display: grid; gap: 17px; margin-top: 26px; }
+.mm-auth-intro li { display: flex; align-items: center; gap: 12px; color: #D6E8E4; font-size: .95rem; }
+.mm-auth-intro li svg { color: #DCEFEB; flex-shrink: 0; }
+.mm-auth-form-area { display: grid; align-items: center; padding: 30px 24px; }
+.mm-auth-form { width: 100%; max-width: 380px; margin-inline: auto; }
+.mm-auth-form h2 { font-size: 1.35rem; font-weight: 700; margin-bottom: 20px; color: var(--foreground); }
+.mm-auth-tabs { display: grid; grid-template-columns: repeat(2,1fr); gap: 4px; padding: 4px; margin-bottom: 20px; background: #EAF2F0; border-radius: 12px; font-size: .875rem; }
+.mm-auth-tabs button { min-height: 40px; }
+.mm-password-field { position: relative; }
+.mm-password-field .mm-input { padding-inline-end: 44px; }
+.mm-password-toggle { position: absolute; inset-inline-end: 4px; top: 50%; transform: translateY(-50%); height: 36px; width: 36px; display: grid; place-items: center; color: var(--mm-muted); border-radius: 8px; }
+.mm-password-toggle:hover { background: var(--mm-soft); }
+@media (min-width: 640px) {
+  .mm-dashboard .mm-stat { flex-direction: row; align-items: center; padding: 18px; min-height: 104px; gap: 14px; }
+  .mm-dashboard .mm-stat-copy { flex: 1; }
+  .mm-agenda-panel { padding: 20px; }
+  .mm-profile-fields { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .mm-profile-history { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .mm-profile-actions { max-width: 310px; }
+}
+@media (min-width: 900px) {
+  .mm-auth-shell { grid-template-columns: 1fr 1.06fr; min-height: 560px; }
+  .mm-auth-brand { padding: 42px; gap: 0; }
+  .mm-auth-intro { margin-block: auto; }
+  .mm-auth-form-area { padding: 42px; }
+}
+@media (min-width: 1024px) {
+  .mm-dashboard .mm-page-heading { margin-bottom: 20px; }
+  .mm-dashboard .mm-stat { min-height: 110px; padding: 22px; }
+  .mm-settings-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .mm-settings-grid > #profile { grid-row: span 2; }
+}
+@media (min-width: 1280px) {
+  .mm-calendar-layout { grid-template-columns: minmax(0,1.58fr) minmax(0,1fr); gap: 20px; }
+  .mm-calendar-layout .mm-calendar { padding: 19px; }
+  .mm-calendar-layout .mm-calendar-day { min-height: 56px; }
+  .mm-calendar-layout .mm-calendar-weekdays { font-size: .7rem; }
+  .mm-calendar-layout .mm-calendar-toolbar h2 { font-size: .95rem; }
+  .mm-calendar-layout .mm-agenda-panel { padding: 16px; }
+  .mm-calendar-layout .mm-agenda-panel .mm-session-toolbar .mm-primary-button { padding: 9px 12px; font-size: .78rem; }
+}
+@media (max-width: 639px) {
+  .mm-dashboard .mm-stat { gap: 9px; padding: 12px 9px; }
+  .mm-dashboard .mm-stat-copy { gap: 4px; }
+  .mm-dashboard .mm-stat-label { min-height: 2.5em; }
+  .mm-agenda-panel { padding: 12px; }
+  .mm-agenda-panel .mm-session-card { padding: 12px; }
+  .mm-profile-card { padding: 14px; }
+  .mm-profile-heading { gap: 10px; }
+  .mm-profile-heading h1 { font-size: 1.2rem; }
+  .mm-profile-avatar { width: 46px; height: 46px; }
+  .mm-profile-fields > div { padding: 9px; }
+  .mm-profile-metric { flex-direction: column; gap: 7px; padding: 12px; }
+  .mm-settings-card { padding: 16px; }
+  .mm-auth-page { padding: 14px; }
+  .mm-auth-brand { padding: 23px; gap: 13px; }
+  .mm-auth-intro ul { display: none; }
+  .mm-auth-form-area { padding: 26px 20px; }
+}
+
+/* Phase 4: classes, member accounts and aligned settings. */
+.mm-settings-logout { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--mm-border); max-width: none; width: 100%; }
+.mm-settings-logout > button { width: 100%; }
+.mm-dashboard-main { display: grid; align-content: start; gap: 18px; min-width: 0; }
+.mm-dashboard-classes, .mm-class-panel { padding: 18px; min-width: 0; }
+.mm-dashboard-classes .mm-session-toolbar { padding-bottom: 12px; border-bottom: 1px solid var(--mm-border); }
+.mm-class-empty { display: grid; gap: 10px; align-items: start; justify-items: start; padding: 15px 0 2px; }
+.mm-class-empty .mm-primary-button { margin-top: 5px; }
+.mm-dashboard-class-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); gap: 10px; margin-top: 12px; }
+.mm-dashboard-class { background: var(--mm-control); border: 1px solid var(--mm-border); border-radius: 13px; padding: 13px; display: grid; gap: 10px; min-width: 0; transition: border-color .16s ease; }
+.mm-dashboard-class:hover, .mm-class-card:hover { border-color: var(--mm-primary); }
+.mm-dashboard-class .mm-avatar { width: 37px; height: 37px; flex-shrink: 0; }
+.mm-class-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; color: var(--mm-muted); font-size: .75rem; }
+.mm-class-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,310px),1fr)); gap: 18px; align-items: start; }
+.mm-class-card { display: grid; gap: 15px; padding: 20px; min-width: 0; max-width: 560px; }
+.mm-class-summary { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,150px),1fr)); gap: 10px; margin-top: 16px; }
+.mm-class-summary > div { background: var(--mm-control); padding: 12px; border-radius: 12px; min-width: 0; }
+.mm-class-summary span { display: block; font-size: .75rem; color: var(--mm-muted); margin-bottom: 5px; }
+.mm-class-summary strong { font-size: 1rem; overflow-wrap: anywhere; }
+.mm-class-detail { display: grid; gap: 18px; align-items: start; }
+.mm-class-panel .mm-session-toolbar { flex-wrap: wrap; gap: 8px; }
+.mm-member-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding-top: 15px; }
+.mm-member-add label { min-width: min(100%,150px); }
+.mm-member-add > a { flex-basis: 100%; }
+.mm-member-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--mm-border); border-radius: 12px; padding: 12px; background: var(--mm-control); overflow-wrap: anywhere; }
+.mm-member-row strong { text-align: left; font-size: .85rem; min-width: 0; }
+.mm-member-row .mm-secondary-button { font-size: .75rem; padding: 6px 9px; min-height: 34px; }
+.mm-attendance-list { display: grid; gap: 7px; padding: 10px 0; border-top: 1px solid var(--mm-border); margin-top: 10px; }
+.mm-attendance-list > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .78rem; }
+.mm-attendance-field { display: grid; grid-template-columns: 1fr 1.2fr; align-items: center; gap: 10px; font-size: .875rem; padding: 9px 0; border-bottom: 1px solid var(--mm-border); }
+.mm-bottom-items { gap: 1px; }
+.mm-bottom-link { font-size: clamp(.55rem,2.4vw,.69rem); }
+.mm-bottom-icon { width: 36px; }
+@media (min-width: 1024px) {
+  .mm-class-detail { grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap: 20px; }
+  .mm-class-sessions { grid-column: 1 / -1; }
+  .mm-dashboard-classes, .mm-class-panel { padding: 22px; }
+}
+@media (max-width: 440px) {
+  .mm-bottom-link { font-size: .61rem; gap: 3px; }
+  .mm-bottom-icon { width: 32px; }
+  .mm-bottom-nav { padding-inline: 3px; }
+  .mm-class-detail .mm-session-toolbar h2 { font-size: .95rem; }
+  .mm-dashboard-classes, .mm-class-panel { padding: 13px; }
+  .mm-member-add > button { width: 100%; }
+  .mm-class-summary { grid-template-columns: 1fr 1fr; }
+  .mm-class-summary > div:last-child { grid-column: span 2; }
+}

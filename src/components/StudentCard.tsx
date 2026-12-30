@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { fa } from "@/lib/fa";
 import { formatToman } from "@/lib/date";
+import { studyFieldLabel } from "@/lib/grades";
 import Swipeable from "@/components/ui/Swipeable";
 import StudentForm from "@/components/StudentForm";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
@@ -19,12 +20,17 @@ export interface StudentListRow {
   id: string;
   full_name: string;
   grade: string | null;
+  study_field: string | null;
   subject: string | null;
   parent_phone: string | null;
   session_rate: string | null;
   notes: string | null;
   is_active: boolean;
   balance: number | string;
+  debt_sessions: number | string;
+  debt_amount: number | string;
+  group_debt_sessions: number | string;
+  group_credit_sessions: number | string;
 }
 
 export default function StudentCard({ student: s }: { student: StudentListRow }) {
@@ -34,7 +40,10 @@ export default function StudentCard({ student: s }: { student: StudentListRow })
   const [editOpen, setEditOpen] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
 
-  const balance = Number(s.balance || 0);
+  const privateBalance = Number(s.balance || 0);
+  const debtSessions = Number(s.debt_sessions || 0);
+  const creditSessions = Math.max(0,privateBalance)+Number(s.group_credit_sessions||0);
+  const balance = debtSessions>0 ? -debtSessions : creditSessions;
   const rate = s.session_rate ? Number(s.session_rate) : 0;
 
   const balanceLabel =
@@ -86,7 +95,7 @@ export default function StudentCard({ student: s }: { student: StudentListRow })
                 {s.full_name}
               </Link>
               <div className="text-sm text-mm-muted mt-1">
-                {[s.grade, s.subject].filter(Boolean).join(" • ") ||
+                {[s.grade, studyFieldLabel(s.study_field), s.subject].filter(Boolean).join(" • ") ||
                   "بدون پایه/درس"}
               </div>
               {s.parent_phone && (
@@ -104,7 +113,7 @@ export default function StudentCard({ student: s }: { student: StudentListRow })
 
           <div className="mm-student-money">
             <div><span>{fa.students.feeLabel}</span><strong>{rate > 0 ? formatToman(rate) : "—"}</strong></div>
-            <div><span>{fa.students.dueAmount}</span><strong className={balance < 0 && rate > 0 ? "text-red-700" : ""}>{balance < 0 && rate <= 0 ? "—" : formatToman(Math.max(0, -balance) * rate)}</strong></div>
+            <div><span>{fa.students.dueAmount}</span><strong className={debtSessions>0 ? "text-red-700" : ""}>{debtSessions>0 && Number(s.debt_amount)===0 ? "—" : formatToman(Number(s.debt_amount||0))}</strong></div>
           </div>
           {s.notes && <p className="mt-2 text-xs text-mm-muted break-words">{s.notes}</p>}
           <div className="mm-session-actions flex flex-wrap items-center justify-between gap-2">
@@ -131,6 +140,7 @@ export default function StudentCard({ student: s }: { student: StudentListRow })
               id: s.id,
               full_name: s.full_name,
               grade: s.grade || "",
+              study_field: s.study_field || "",
               subject: s.subject || "",
               parent_phone: s.parent_phone || "",
               session_rate: rate ? String(rate) : "",

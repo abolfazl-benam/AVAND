@@ -11,10 +11,11 @@ export default async function StudentsPage() {
   if (!user) redirect("/login");
 
   const students = await query<StudentListRow>(
-    `select s.id, s.full_name, s.grade, s.subject, s.parent_phone,
+    `select s.id, s.full_name, s.grade, s.study_field, s.subject, s.parent_phone,
             s.session_rate, s.notes, s.is_active,
-            public.student_balance(s.id) as balance
-     from public.students s
+            f.private_balance as balance, f.debt_sessions, f.debt_amount,
+            f.group_debt_sessions, f.group_credit_sessions
+     from public.students s join public.student_finance_summary f on f.student_id=s.id and f.teacher_id=s.teacher_id
      where s.teacher_id = $1
      order by s.is_active desc, s.full_name asc`,
     [user.id]

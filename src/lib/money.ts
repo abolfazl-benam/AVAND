@@ -1,4 +1,4 @@
-export const MONEY_STEP = 1000;
+export const MONEY_STEP = 50000;
 
 export function parseMoney(raw: string, allowZero = false): number | null {
   const normalized = raw.trim().replace(/[۰-۹٠-٩]/g, (ch) => {

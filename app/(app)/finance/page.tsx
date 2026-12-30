@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { query } from "@/lib/db";
+import { getGroupAccounts } from "@/lib/classes";
 import { getCurrentUser } from "@/lib/auth-helpers";
 import { fa } from "@/lib/fa";
 import PaymentModal from "@/components/PaymentModal";
@@ -23,7 +24,8 @@ interface StudentFinanceRow {
   full_name: string;
   session_rate: string | number | null;
   is_active: boolean;
-  balance: string | number;
+  debt_sessions: string | number;
+  debt_amount: string | number;
 }
 
 interface PaymentRow {
@@ -33,6 +35,7 @@ interface PaymentRow {
   paid_at: string;
   covers_sessions: number | null;
   method: string | null;
+  class_name: string | null;
 }
 
 export default async function FinancePage() {
@@ -45,17 +48,18 @@ export default async function FinancePage() {
 
   const students = await query<StudentFinanceRow>(
     `select s.id, s.full_name, s.session_rate, s.is_active,
-            public.student_balance(s.id) as balance
-     from public.students s
+            f.debt_sessions,f.debt_amount
+     from public.students s join public.student_finance_summary f on f.student_id=s.id and f.teacher_id=s.teacher_id
      where s.teacher_id = $1
      order by s.is_active desc, s.full_name asc`,
     [user.id]
   );
 
   const payments = await query<PaymentRow>(
-    `select p.id, st.full_name, p.amount, to_char(p.paid_at, 'YYYY-MM-DD') as paid_at, p.covers_sessions, p.method
+    `select p.id, st.full_name, p.amount, to_char(p.paid_at, 'YYYY-MM-DD') as paid_at, p.covers_sessions, p.method, c.name as class_name
      from public.payments p
-     join public.students st on st.id = p.student_id
+     join public.students st on st.id = p.student_id and st.teacher_id=p.teacher_id
+     left join public.classes c on c.id=p.class_id and c.teacher_id=p.teacher_id
      where p.teacher_id = $1
      order by p.paid_at desc, p.id desc
      limit 30`,
@@ -73,20 +77,10 @@ export default async function FinancePage() {
 
   const receivedThisMonth = Number(monthStats[0]?.total || 0);
 
-  const activeStudents = students.filter((s) => s.is_active);
-  const debtors = activeStudents.filter((s) => Number(s.balance) < 0);
-
-  const totalDebtToman = debtors.reduce((sum, s) => {
-    const debtSessions = Math.abs(Number(s.balance));
-    const rate = Number(s.session_rate || 0);
-    return sum + debtSessions * rate;
-  }, 0);
-
-  const studentOptions = activeStudents.map((s) => ({
-    id: s.id,
-    full_name: s.full_name,
-    session_rate: s.session_rate ? Number(s.session_rate) : null,
-  }));
+  const groupAccounts=await getGroupAccounts(user.id);
+  const debtors=students.filter(s=>Number(s.debt_sessions)>0);
+  const totalDebtToman=debtors.reduce((sum,s)=>sum+Number(s.debt_amount),0);
+  const studentOptions=students.map(s=>({id:s.id,full_name:s.full_name,session_rate:s.session_rate==null?null:Number(s.session_rate)}));
 
   return (
     <div className="mm-page space-y-5">
@@ -115,7 +109,7 @@ export default async function FinancePage() {
       </div>
 
       {/* ثبت پرداخت */}
-      <PaymentModal students={studentOptions} />
+      <PaymentModal students={studentOptions} groupAccounts={groupAccounts} />
 
       <div className="mm-finance-grid">
       {/* لیست بدهکاران */}
@@ -126,14 +120,13 @@ export default async function FinancePage() {
 
         {debtors.length === 0 ? (
           <div className="rounded-2xl border bg-white p-4 text-center text-xs text-emerald-700">
-            {fa.finance.allStudentsSettled}
+            {fa.finance.noDebtors}
           </div>
         ) : (
           <div className="space-y-2">
             {debtors.map((s) => {
-              const debtSessions = Math.abs(Number(s.balance));
-              const rate = Number(s.session_rate || 0);
-              const debtToman = debtSessions * rate;
+              const debtSessions = Number(s.debt_sessions);
+              const debtToman = Number(s.debt_amount);
               return (
                 <div
                   key={s.id}
@@ -143,7 +136,7 @@ export default async function FinancePage() {
                     <Link href={`/students/${s.id}`} className="font-bold hover:underline">{s.full_name}</Link>
                     <div className="mt-0.5 text-xs text-red-700">
                       {toFaDigits(debtSessions)} جلسه بدهکار
-                      {rate > 0 ? ` • ${formatToman(debtToman)}` : ""}
+                      {debtToman > 0 ? ` • ${formatToman(debtToman)}` : ""}
                     </div>
                   </div>
                 </div>
@@ -176,7 +169,7 @@ export default async function FinancePage() {
                   className="rounded-xl border bg-white p-3 text-sm shadow-sm"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="font-bold">{p.full_name}</div>
+                    <div className="font-bold">{p.full_name}<p className="text-xs font-normal text-mm-muted">{p.class_name||fa.classes.privateAccount}</p></div>
                     <div className="font-bold text-emerald-700" dir="ltr">
                       {formatToman(Number(p.amount))}
                     </div>

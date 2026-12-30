@@ -1,4 +1,5 @@
 import LogoutButton from "@/components/LogoutButton";
+import { UserRound, CreditCard } from "lucide-react";
 import { redirect } from "next/navigation";
 import { query } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth-helpers";
@@ -39,14 +40,12 @@ const prof = await query<{ telegram_chat_id: string | null }>(
     : null;
 
   return (
-    <div className="mx-auto max-w-md space-y-5 px-4 pb-24 pt-6">
-      <h1 className="text-xl font-bold">{fa.settings.title}</h1>
+    <div className="mm-page">
+      <header className="mm-page-heading"><h1>{fa.settings.title}</h1></header>
 
-      {/* اطلاعات حساب */}
-      <section id="profile" className="rounded-2xl border bg-white p-4 shadow-sm">
-        <h2 className="mb-3 text-sm font-bold">
-          {fa.settings.profileSection}
-        </h2>
+      <div className="mm-settings-grid">
+      <section id="profile" className="mm-surface mm-settings-card">
+        <div className="mm-settings-title"><span><UserRound size={21} aria-hidden="true" /></span><h2>{fa.settings.profileSection}</h2></div>
 
         <ProfileNameForm initialName={user.full_name} />
 
@@ -54,20 +53,18 @@ const prof = await query<{ telegram_chat_id: string | null }>(
           <div className="text-xs text-gray-500">
             {fa.settings.phoneLabel}
           </div>
-          <div className="mt-1 font-bold" dir="ltr">
+          <div className="mt-1 font-bold text-right" dir="ltr">
             {user.phone}
           </div>
           <div className="mt-0.5 text-[11px] text-gray-400">
             {fa.settings.phoneHint}
           </div>
         </div>
+        <div className="mm-settings-logout"><LogoutButton /></div>
       </section>
 
-      {/* وضعیت اشتراک */}
-      <section id="subscription" className="rounded-2xl border bg-white p-4 shadow-sm">
-        <h2 className="mb-2 text-sm font-bold">
-          {fa.settings.subscriptionSection}
-        </h2>
+      <section id="subscription" className="mm-surface mm-settings-card">
+        <div className="mm-settings-title"><span><CreditCard size={21} aria-hidden="true" /></span><h2>{fa.settings.subscriptionSection}</h2></div>
 
         {activeSub ? (
           <div className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
@@ -77,7 +74,7 @@ const prof = await query<{ telegram_chat_id: string | null }>(
             )}
           </div>
         ) : (
-          <div className="rounded-xl bg-stone-50 p-3 text-sm text-stone-700">
+          <div className="rounded-xl bg-mm-soft p-4 text-sm text-mm-primary">
             <div className="font-bold">{fa.settings.freePlan}</div>
             <div className="mt-1 text-xs text-stone-500">
               {fa.settings.upgradeHint}
@@ -90,8 +87,7 @@ const prof = await query<{ telegram_chat_id: string | null }>(
         botUsername={process.env.TELEGRAM_BOT_USERNAME ?? ""}
        />
 
-      {/* خروج */}
-            <LogoutButton />
+      </div>
     </div>
   );
 }
