@@ -212,3 +212,18 @@ schema.sql            اسکیمای پایه و ساختار فعلی
 ابوالفضل بنام — دانشجوی مهندسی کامپیوتر
 
 AVAND is a Persian, RTL-first MVP for independent tutors, combining lesson scheduling, group classes, student records, and tuition tracking in a responsive web app.
+
+## مجوز و شرایط استفاده | License
+
+کد اصلی آوند، در محدوده حقوق متعلق به توسعه‌دهنده،
+تحت مجوز PolyForm Noncommercial 1.0.0 ارائه می‌شود.
+
+استفاده تجاری خارج از موارد مجاز این مجوز،
+نیازمند دریافت اجازه جداگانه از صاحب حقوق است.
+
+حقوق و مجوز وابستگی‌ها و دارایی‌های اشخاص ثالث محفوظ است.
+
+- [License](LICENSE.md)
+- [Copyright Notice](NOTICE)
+
+Copyright (c) 2026 Abolfazl Benam.
