@@ -18,6 +18,38 @@ MVP · v0.1.0 · فارسی · RTL
 
 معلم خصوصی معمولاً برنامه جلسات، اطلاعات دانش‌آموزان و پرداخت‌ها را در چند ابزار جداگانه نگه می‌دارد. آوند این اطلاعات را در یک محیط یکپارچه و قابل استفاده در موبایل و دسکتاپ متمرکز می‌کند.
 
+## نمای محصول
+
+### داشبورد دسکتاپ
+
+<p align="center">
+  <img src="docs/screenshots/dashboard.webp" alt="داشبورد آوند با خلاصه جلسات امروز، کلاس‌ها و امور مالی" width="100%">
+</p>
+
+### صفحات اصلی
+
+| تقویم شمسی | مدیریت کلاس‌ها |
+| :---: | :---: |
+| ![تقویم ماهانه و جلسات روز](docs/screenshots/calendar.webp) | ![کارت‌های کلاس فعال و غیرفعال](docs/screenshots/classes.webp) |
+
+| امور مالی | پرونده دانش‌آموز |
+| :---: | :---: |
+| ![دریافتی ماهانه و بدهکاران](docs/screenshots/finance.webp) | ![پرونده دانش‌آموز و حساب کلاس‌ها](docs/screenshots/student-profile.webp) |
+
+### رابط موبایل
+
+<p align="center">
+  <img src="docs/screenshots/mobile-dashboard.webp" alt="داشبورد موبایل و نوار ناوبری پایین" width="230">&nbsp;&nbsp;
+  <img src="docs/screenshots/mobile-summary.webp" alt="کلاس‌ها، نزدیک‌ترین جلسه و خلاصه مالی در موبایل" width="230">
+</p>
+
+<details>
+<summary>مشاهده صفحه ورود و هویت بصری آوند</summary>
+
+![صفحه ورود آوند](docs/screenshots/login.webp)
+
+</details>
+
 ## امکانات MVP
 
 | بخش | قابلیت‌ها |
